@@ -60,7 +60,7 @@
                         <a class="nav-link" href="https://orcid.org/0009-0009-0937-300X" target="_blank" rel="noopener noreferrer">ORCID</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="mailto:glloyd1@unm.edu">glloyd1@unm.edu</a>
+                        <a class="nav-link" href="#top" data-email-trigger>Email</a>
                     </li>
                 </ul>
             </div>
@@ -100,9 +100,9 @@
                         <a class="btn-sw-outline" href="DigitalMera/index.html" target="_blank" rel="noopener noreferrer">
                             DigitalMera
                         </a>
-                        <a class="btn-sw-outline" href="mailto:glloyd1@unm.edu">
-                            glloyd1@unm.edu
-                        </a>
+                        <button type="button" class="btn-sw-outline" data-email-trigger>
+                            Email Me
+                        </button>
                     </div>
                 </div>
 
@@ -126,7 +126,14 @@
                             </li>
                             <li>
                                 <span class="sw-meta-label">Contact</span>
-                                <a class="fw-semibold" href="mailto:glloyd1@unm.edu">glloyd1@unm.edu</a>
+                                <div data-email-slot>
+                                    <button type="button" class="sw-email-inline-btn mt-1" data-email-reveal>
+                                        Show email
+                                    </button>
+                                </div>
+                                <noscript>
+                                    <div class="small text-body-secondary mt-1">glloyd1 [at] unm [dot] edu</div>
+                                </noscript>
                             </li>
                         </ul>
                     </aside>
@@ -455,7 +462,7 @@
                 </div>
                 <div class="col-md-6 text-md-end">
                     <div class="d-flex flex-wrap justify-content-md-end gap-3">
-                        <a href="mailto:glloyd1@unm.edu">glloyd1@unm.edu</a>
+                        <a href="#top" data-email-trigger>Email</a>
                         <a href="https://github.com/glloydNAT" target="_blank" rel="noopener noreferrer">GitHub</a>
                         <a href="https://orcid.org/0009-0009-0937-300X" target="_blank"
                             rel="noopener noreferrer">ORCID</a>

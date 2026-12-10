@@ -191,8 +191,101 @@
         });
     }
 
+    function decodeSegment(codes, offset) {
+        return codes.map(function (c) {
+            return String.fromCharCode(c - offset);
+        }).join("");
+    }
+
+    function decodeEmail() {
+        var userPart = decodeSegment([110, 115, 115, 118, 128, 107, 56], 7);
+        var hostPart = decodeSegment([128, 121, 120, 57, 112, 111, 128], 11);
+        return userPart + String.fromCharCode(64) + hostPart;
+    }
+
+    function getMailScheme() {
+        return String.fromCharCode(109, 97, 105, 108, 116, 111, 58);
+    }
+
+    function copyText(text, btn) {
+        function markCopied() {
+            var original = btn.textContent;
+            btn.textContent = "Copied!";
+            window.setTimeout(function () {
+                btn.textContent = original;
+            }, 2000);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+                fallbackCopy(text, markCopied);
+            });
+            return;
+        }
+        fallbackCopy(text, markCopied);
+    }
+
+    function fallbackCopy(text, onDone) {
+        var textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand("copy");
+            onDone();
+        } catch (err) {
+            // Ignore clipboard errors gracefully
+        }
+        document.body.removeChild(textarea);
+    }
+
+    function initEmailProtection() {
+        document.querySelectorAll("[data-email-trigger]").forEach(function (el) {
+            el.addEventListener("click", function (event) {
+                event.preventDefault();
+                window.location.href = getMailScheme() + decodeEmail();
+            });
+        });
+
+        var revealBtn = document.querySelector("[data-email-reveal]");
+        var slot = document.querySelector("[data-email-slot]");
+        if (!revealBtn || !slot) {
+            return;
+        }
+
+        revealBtn.addEventListener("click", function () {
+            var addr = decodeEmail();
+            slot.innerHTML = "";
+
+            var wrap = document.createElement("div");
+            wrap.className = "d-flex flex-wrap align-items-center gap-2";
+
+            var link = document.createElement("a");
+            link.className = "fw-semibold";
+            link.href = getMailScheme() + addr;
+            link.textContent = addr;
+
+            var copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "sw-email-copy-btn";
+            copyBtn.textContent = "Copy";
+            copyBtn.setAttribute("aria-label", "Copy email address");
+            copyBtn.addEventListener("click", function () {
+                copyText(addr, copyBtn);
+            });
+
+            wrap.appendChild(link);
+            wrap.appendChild(copyBtn);
+            slot.appendChild(wrap);
+        });
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         initPinnedRepos();
         initCvPreview();
+        initEmailProtection();
     });
 })();
