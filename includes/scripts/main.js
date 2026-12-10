@@ -12,6 +12,13 @@
             url: "https://github.com/glloydNAT/ninthNotch",
             fallbackDescription: "Public repository on GitHub.",
             tags: ["GitHub", "Pinned"]
+        },
+        {
+            owner: "glloydNAT",
+            name: "goNC",
+            url: "https://github.com/glloydNAT/goNC",
+            fallbackDescription: "Public repository on GitHub.",
+            tags: ["GitHub", "Pinned"]
         }
     ];
 
