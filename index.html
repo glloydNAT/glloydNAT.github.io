@@ -2,74 +2,470 @@
 <html lang="en">
 
 <head>
-    <title>glloydNAT Personal Website</title>
+    <title>Garrett Ross Lloyd — Archaeology, GIS &amp; Software</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="Personal portfolio of Garrett Ross Lloyd: Archaeologist, GIS Analyst, and Public Archaeology M.S. student at the University of New Mexico.">
 
-    <link rel="stylesheet" href="includes/styles/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap">
 
     <link rel="stylesheet" href="includes/scripts/bootstrap.min.css" />
-    <script src="includes/scripts/jquery-3.7.1.min.js"></script>
-    <script src="includes/scripts/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="includes/styles/style.css" />
+
+    <script src="includes/scripts/bootstrap.bundle.min.js" defer></script>
+    <script src="includes/scripts/main.js" defer></script>
 </head>
 
 <body>
+    <div class="sw-horizon-bar" aria-hidden="true"></div>
 
-    <nav class="navbar navbar-expand-lg bg-body-tertiary" id="navbar">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="#">glloydNAT</a>
+    <nav class="navbar navbar-expand-lg sticky-top sw-navbar" id="navbar" aria-label="Primary navigation">
+        <div class="container">
+            <a class="navbar-brand" href="#top">Garrett <span>Lloyd</span></a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                 data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
                 aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
+
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
                     <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="#">Home</a>
+                        <a class="nav-link" href="#research">Research</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="DigitalMera/index.html" target="_blank">DigitalMera</a>
+                        <a class="nav-link" href="#repositories">Repositories</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="https://orcid.org/0009-0009-0937-300X" target="_blank">My ORCID</a>
+                        <a class="nav-link" href="#skills">Skills</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#experience">Experience &amp; Publications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#cv">CV</a>
+                    </li>
+                    <li class="d-none d-lg-block nav-divider" aria-hidden="true"></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="DigitalMera/index.html" target="_blank" rel="noopener noreferrer">DigitalMera</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://github.com/glloydNAT" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://orcid.org/0009-0009-0937-300X" target="_blank" rel="noopener noreferrer">ORCID</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="mailto:glloyd1@unm.edu">glloyd1@unm.edu</a>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <div class="jumbotron">
-        <div class="container text-left">
-            <h1>Garrett Lloyd</h1>
-            <h4>Introductions</h4>
-            <p>I have recenetly graduated from the University of New Mexico with a Bachelor in Science in Anthropology, 
-                where I concentrated on Archaeology and minored in Geographic Information Science (GIS).</p>
-            <p><a href="files/GarrettLloyd_CV_12.19.25.pdf" target="_blank">Curriculum Vitae</a></p>
-            <br />
-            <h4>Projects</h4>
-            <p>I am currently working on a number of software projects relating, in some way or other, to my archaeological work.
-                One such project is:
-            </p>
-            <ul>
-                <li>
-                    OCACal: A cythonized revision of <a href="https://github.com/glloydNAT/iosaCal" target="_blank">iosaCal</a> which also extends
-                    the functionality to allow for automated input of radiocarbon dates stored in a variety of formats and schemas 
-                    in order to populate a database.  Like iosaCal, it can also provide charting and non-database outputs. OCACal is not publicly available 
-                    at this time, but will be made available pending its completion.
-                </li>
-            </ul>
+    <header class="sw-hero" id="top">
+        <div class="container">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-8">
+                    <div class="sw-eyebrow">University of New Mexico &middot; Archaeology &amp; GIS</div>
+                    <h1 class="sw-hero-title">Garrett Ross Lloyd</h1>
+                    <p class="sw-hero-subtitle">
+                        Crew Chief &amp; GIS Analyst, UNM Office of Contract Archaeology &middot; M.S. Student in Public Archaeology
+                    </p>
+                    <p class="sw-hero-bio">
+                        I am an archaeologist and GIS analyst at the University of New Mexico, where I earned my B.S.
+                        <em>summa cum laude</em> in Anthropology (Archaeology &amp; GIS, 2025) and am pursuing an M.S.
+                        in Public Archaeology (expected 2029). My work spans Southwestern field archaeology, spatial
+                        analysis, radiocarbon chronometry, and open-source software tools supporting archaeological
+                        research.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn-sw-primary" href="files/GarrettLloyd_CV_11.29.26.pdf" target="_blank" rel="noopener noreferrer">
+                            Curriculum Vitae (PDF)
+                        </a>
+                        <a class="btn-sw-outline" href="#cv" data-cv-open-preview>
+                            Preview CV
+                        </a>
+                        <a class="btn-sw-outline" href="https://github.com/glloydNAT" target="_blank" rel="noopener noreferrer">
+                            GitHub (@glloydNAT)
+                        </a>
+                        <a class="btn-sw-outline" href="https://orcid.org/0009-0009-0937-300X" target="_blank" rel="noopener noreferrer">
+                            ORCID
+                        </a>
+                        <a class="btn-sw-outline" href="DigitalMera/index.html" target="_blank" rel="noopener noreferrer">
+                            DigitalMera
+                        </a>
+                        <a class="btn-sw-outline" href="mailto:glloyd1@unm.edu">
+                            glloyd1@unm.edu
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <aside class="sw-hero-meta-card" aria-label="Academic and professional summary">
+                        <ul class="sw-meta-list">
+                            <li>
+                                <span class="sw-meta-label">Current Role</span>
+                                <span class="sw-meta-value">Crew Chief / GIS Analyst</span>
+                                <div class="small text-body-secondary">UNM Office of Contract Archaeology</div>
+                            </li>
+                            <li>
+                                <span class="sw-meta-label">Graduate Study</span>
+                                <span class="sw-meta-value">M.S. Public Archaeology (Expected 2029)</span>
+                                <div class="small text-body-secondary">University of New Mexico</div>
+                            </li>
+                            <li>
+                                <span class="sw-meta-label">Undergraduate Honors</span>
+                                <span class="sw-meta-value">B.S. Anthropology (2025), <em>summa cum laude</em></span>
+                                <div class="small text-body-secondary">Archaeology &amp; GIS &middot; Honors Thesis</div>
+                            </li>
+                            <li>
+                                <span class="sw-meta-label">Contact</span>
+                                <a class="fw-semibold" href="mailto:glloyd1@unm.edu">glloyd1@unm.edu</a>
+                            </li>
+                        </ul>
+                    </aside>
+                </div>
+            </div>
         </div>
-    </div>
-    <br><br>
+    </header>
 
-    <footer class="container-fluid text-center">
-        <p>&copy2025 Garrett Ross Lloyd, rights retained where applicable</p>
+    <main>
+        <!-- Research Interests & DigitalMera -->
+        <section class="sw-section" id="research">
+            <div class="container">
+                <div class="sw-section-header">
+                    <h2 class="sw-section-title">Research Interests</h2>
+                    <span class="sw-section-kicker">Arido- &amp; Oasis-America &middot; Oral Tradition &middot; Spatial Modeling</span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="sw-card">
+                            <h3 class="h5 mb-3">Core Areas of Inquiry</h3>
+                            <p class="text-body-secondary mb-3">
+                                My research investigates prehistoric cultural landscapes across the American Southwest
+                                and northern Mexico, bridging archival records, GIS spatial analysis, and Indigenous
+                                oral traditions.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <span class="sw-pill sw-pill-sage">Prehistory of Arido- &amp; Oasis-America</span>
+                                <span class="sw-pill sw-pill-sage">Intercultural Connections &amp; Transmission</span>
+                                <span class="sw-pill sw-pill-sage">Oral Tradition in Archaeology</span>
+                                <span class="sw-pill sw-pill-sage">The Gambler</span>
+                            </div>
+                            <p class="small text-body-secondary mb-0">
+                                <strong>Honors Thesis (2025, <em>summa cum laude</em>):</strong>
+                                <em>Beyond the Center: Reinterpreting Casa Rinconada East and the Socio-Ritual Landscape of Eastern Chaco Canyon.</em>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="sw-card sw-card-interactive sw-card-featured d-flex flex-column justify-content-between">
+                            <div>
+                                <span class="sw-pill sw-pill-terracotta mb-2">Interactive Web GIS</span>
+                                <h3 class="h5 mb-2">A Digital Mera</h3>
+                                <p class="text-body-secondary mb-3">
+                                    An interactive map exploring population changes in the Rio Grande Glaze-Paint area,
+                                    built with Leaflet and historical survey datasets.
+                                </p>
+                            </div>
+                            <div>
+                                <a class="btn-sw-outline" href="DigitalMera/index.html" target="_blank" rel="noopener noreferrer">
+                                    Open DigitalMera &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pinned Repositories -->
+        <section class="sw-section sw-section-alt" id="repositories">
+            <div class="container">
+                <div class="sw-section-header">
+                    <h2 class="sw-section-title">Pinned Repositories</h2>
+                    <a class="fw-semibold text-decoration-none" href="https://github.com/glloydNAT?tab=repositories"
+                        target="_blank" rel="noopener noreferrer">
+                        All repositories on GitHub &rarr;
+                    </a>
+                </div>
+
+                <div class="row g-4" id="pinned-repos-grid">
+                    <noscript>
+                        <div class="col-12 col-lg-8">
+                            <article class="sw-card sw-repo-card">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                                    <a class="sw-repo-name" href="https://github.com/glloydNAT/ninthNotch"
+                                        target="_blank" rel="noopener noreferrer">glloydNAT/ninthNotch</a>
+                                    <span class="sw-pill sw-pill-terracotta">Pinned</span>
+                                </div>
+                                <p class="text-body-secondary mb-0">Public repository on GitHub.</p>
+                                <div class="sw-repo-meta">
+                                    <a href="https://github.com/glloydNAT/ninthNotch" target="_blank"
+                                        rel="noopener noreferrer" class="ms-auto fw-semibold text-decoration-none">
+                                        View on GitHub &rarr;
+                                    </a>
+                                </div>
+                            </article>
+                        </div>
+                    </noscript>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical Skills -->
+        <section class="sw-section" id="skills">
+            <div class="container">
+                <div class="sw-section-header">
+                    <h2 class="sw-section-title">Technical Skills</h2>
+                    <span class="sw-section-kicker">GIS, Chronometry &amp; Software Design</span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="sw-card">
+                            <h3 class="h5 mb-3">GIS &amp; Spatial Analysis</h3>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="sw-pill">ArcGIS Pro</span>
+                                <span class="sw-pill">QGIS</span>
+                                <span class="sw-pill">ENVI</span>
+                                <span class="sw-pill">Lidar Point Clouds</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="sw-card">
+                            <h3 class="h5 mb-3">Radiocarbon Calibration</h3>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="sw-pill">OxCal</span>
+                                <span class="sw-pill">IOSACal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="sw-card">
+                            <h3 class="h5 mb-3">Programming &amp; Design</h3>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="sw-pill">Python</span>
+                                <span class="sw-pill">R</span>
+                                <span class="sw-pill">JavaScript</span>
+                                <span class="sw-pill">Golang</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience, Education & Selected Publications -->
+        <section class="sw-section sw-section-alt" id="experience">
+            <div class="container">
+                <div class="sw-section-header">
+                    <h2 class="sw-section-title">Experience, Education &amp; Publications</h2>
+                    <span class="sw-section-kicker">Selected Highlights &middot; 2023&ndash;2026</span>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                        <div class="sw-card">
+                            <h3 class="h5 mb-3">Professional &amp; Field Experience</h3>
+                            <ul class="sw-timeline">
+                                <li class="sw-timeline-item">
+                                    <div class="sw-timeline-date">Feb. 2026 &ndash; Present</div>
+                                    <div class="fw-bold">Crew Chief / GIS Analyst</div>
+                                    <div class="small text-body-secondary mb-1">UNM Office of Contract Archaeology</div>
+                                    <p class="small text-body-secondary mb-0">
+                                        Madrid Data Recovery, WSMR 5, Glen Canyon Survey Report, BLM Perishables Project
+                                        (Phase II), and Cornudas Mountain Survey.
+                                    </p>
+                                </li>
+                                <li class="sw-timeline-item">
+                                    <div class="sw-timeline-date">Fall 2024 &ndash; Dec. 2025</div>
+                                    <div class="fw-bold">Crew Member</div>
+                                    <div class="small text-body-secondary mb-1">UNM Office of Contract Archaeology</div>
+                                    <p class="small text-body-secondary mb-0">
+                                        BLM INAA Study, WSMR 3&amp;4, BLM Perishables Phase II, and NPS Glen Canyon
+                                        Survey.
+                                    </p>
+                                </li>
+                                <li class="sw-timeline-item">
+                                    <div class="sw-timeline-date">2025</div>
+                                    <div class="fw-bold">Southwestern Archaeology Field School</div>
+                                    <div class="small text-body-secondary mb-0">
+                                        Chaco Canyon (Dr. Hannah Mattson) &middot; Fieldwork, archival records, and GIS.
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="sw-card">
+                            <h3 class="h5 mb-3">Education &amp; Affiliations</h3>
+                            <ul class="sw-timeline mb-4">
+                                <li class="sw-timeline-item">
+                                    <div class="sw-timeline-date">Expected 2029</div>
+                                    <div class="fw-bold">M.S. in Public Archaeology</div>
+                                    <div class="small text-body-secondary">University of New Mexico</div>
+                                </li>
+                                <li class="sw-timeline-item">
+                                    <div class="sw-timeline-date">2025</div>
+                                    <div class="fw-bold">B.S. in Anthropology (Archaeology / GIS)</div>
+                                    <div class="small text-body-secondary">
+                                        University of New Mexico &middot; <em>Summa cum laude</em> (GPA 4.18/4.0)
+                                    </div>
+                                </li>
+                                <li class="sw-timeline-item">
+                                    <div class="sw-timeline-date">2023</div>
+                                    <div class="fw-bold">A.A. in General Studies</div>
+                                    <div class="small text-body-secondary">Florida SouthWestern State College</div>
+                                </li>
+                            </ul>
+
+                            <h4 class="h6 text-uppercase text-body-secondary mb-2">Memberships</h4>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="sw-pill">New Mexico Archaeological Council</span>
+                                <span class="sw-pill">Albuquerque Archaeological Society</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sw-card">
+                    <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+                        <h3 class="h5 mb-0">Selected Publications &amp; Presentations</h3>
+                        <a class="small fw-semibold text-decoration-none" href="files/GarrettLloyd_CV_11.29.26.pdf"
+                            target="_blank" rel="noopener noreferrer">
+                            Full bibliography in CV &rarr;
+                        </a>
+                    </div>
+
+                    <ul class="sw-pub-list">
+                        <li>
+                            <span class="sw-pub-type">Report &middot; 2026</span>
+                            <strong>Lloyd, G.</strong>, and Kurota, A. (2026).
+                            <em>Permian Basin Programmatic Agreement Research: Revised Chronometric Study of Perishable
+                                Artifacts from Southern New Mexico and West Texas.</em>
+                            Office of Contract Archaeology &ndash; University of New Mexico.
+                        </li>
+                        <li>
+                            <span class="sw-pub-type">Conference &middot; 2026</span>
+                            <strong>Lloyd, G.</strong>, Kurota, A., and Neunsinger, A. (Nov. 2026).
+                            <em>Introducing a Revised Chronology for Sandal Manufacturer in the Jornada Mogollon
+                                Region.</em>
+                            New Mexico Archaeological Council 2026 Fall Conference.
+                        </li>
+                        <li>
+                            <span class="sw-pub-type">Conference &middot; 2026</span>
+                            <strong>Lloyd, G.</strong> (Oct. 2026).
+                            <em>Deciphering Chetro Ketl: Historical Context and a New Phonological Hypothesis for a
+                                Chacoan Toponym.</em>
+                            20th Annual Anthropology Graduate Student Union.
+                        </li>
+                        <li>
+                            <span class="sw-pub-type">Report &middot; 2025</span>
+                            Kurota, A., and <strong>Lloyd, G.</strong> (2025).
+                            <em>Permian Basin Programmatic Agreement Research: Reconstructing Prehistoric Ceramic
+                                Exchange Networks within the Jornada Mogollon Region, AD 1200&ndash;1450.</em>
+                            Office of Contract Archaeology &ndash; University of New Mexico.
+                        </li>
+                        <li>
+                            <span class="sw-pub-type">Proceedings &middot; 2025</span>
+                            Neunsinger, A., Kurota, A., Maestas, R., Pavell, D., Prufer, K., Neff, N., &amp;
+                            <strong>Lloyd, G.</strong> (2025).
+                            Diachronic Trends in the Manufacture of Perishable Artifacts of the Jornada Mogollon Region.
+                            In <em>Forging New Pathways from Legacy Data: Proceedings from the 23rd Jornada Mogollon
+                                Conference</em>, ed. Thatcher Seltzer-Rogers. El Paso Museum of Archaeology.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Curriculum Vitae & Subtle Preview -->
+        <section class="sw-section" id="cv">
+            <div class="container">
+                <div class="sw-section-header">
+                    <h2 class="sw-section-title">Curriculum Vitae</h2>
+                    <span class="sw-section-kicker">Updated November 29, 2026</span>
+                </div>
+
+                <div class="sw-cv-strip">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div>
+                            <h3 class="h5 mb-1">Garrett Ross Lloyd &mdash; Curriculum Vitae</h3>
+                            <p class="small text-body-secondary mb-0">
+                                Complete record of education, awards, contract archaeology projects, reports, book
+                                chapters, and conference presentations.
+                            </p>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn-sw-outline" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#cvPreviewCollapse" aria-expanded="false"
+                                aria-controls="cvPreviewCollapse" data-cv-preview-toggle data-cv-toggle-label>
+                                Preview CV
+                            </button>
+                            <a class="btn-sw-outline" href="files/GarrettLloyd_CV_11.29.26.pdf"
+                                download="GarrettLloyd_CV_11.29.26.pdf">
+                                Download PDF
+                            </a>
+                            <a class="btn-sw-primary" href="files/GarrettLloyd_CV_11.29.26.pdf" target="_blank"
+                                rel="noopener noreferrer">
+                                Open Full PDF
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="collapse" id="cvPreviewCollapse">
+                        <div class="sw-cv-preview-frame-wrap">
+                            <iframe id="cvPreviewFrame" class="sw-cv-preview-frame"
+                                data-src="files/GarrettLloyd_CV_11.29.26.pdf#view=FitH"
+                                title="Preview of Garrett Ross Lloyd Curriculum Vitae"></iframe>
+                        </div>
+                        <p class="small text-body-secondary mt-2 mb-0">
+                            If the embedded PDF preview does not display in your browser,
+                            <a href="files/GarrettLloyd_CV_11.29.26.pdf" target="_blank" rel="noopener noreferrer">open
+                                the CV directly in a new tab</a>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="sw-footer">
+        <div class="container">
+            <div class="row gy-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="fw-semibold font-serif fs-5">Garrett Ross Lloyd</div>
+                    <div class="sw-footer-muted">
+                        &copy; 2026 Garrett Ross Lloyd, rights retained where applicable.
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="d-flex flex-wrap justify-content-md-end gap-3">
+                        <a href="mailto:glloyd1@unm.edu">glloyd1@unm.edu</a>
+                        <a href="https://github.com/glloydNAT" target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <a href="https://orcid.org/0009-0009-0937-300X" target="_blank"
+                            rel="noopener noreferrer">ORCID</a>
+                        <a href="DigitalMera/index.html" target="_blank" rel="noopener noreferrer">DigitalMera</a>
+                        <a href="files/GarrettLloyd_CV_11.29.26.pdf" target="_blank" rel="noopener noreferrer">CV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </footer>
-
-
-
-
 
 </body>
 
