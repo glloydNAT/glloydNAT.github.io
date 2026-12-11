@@ -2,9 +2,11 @@
     "use strict";
 
     /**
-     * Pinned GitHub repositories displayed on the main page.
+     * Pinned GitHub repositories displayed on the main page (up to 4).
      * Add additional entries here to feature more pinned repositories.
      */
+    const MAX_PINNED_REPOS = 4;
+
     const PINNED_REPOS = [
         {
             owner: "glloydNAT",
@@ -19,6 +21,13 @@
             url: "https://github.com/glloydNAT/goNC",
             fallbackDescription: "Public repository on GitHub.",
             tags: ["GitHub", "Pinned"]
+        },
+        {
+            owner: "glloydNAT",
+            name: "chessFlow",
+            url: "https://github.com/glloydNAT/chessFlow",
+            fallbackDescription: "Public repository on GitHub.",
+            tags: ["GitHub", "Pinned"]
         }
     ];
 
@@ -26,16 +35,30 @@
         Python: "#3572A5",
         R: "#198CE7",
         JavaScript: "#f1e05a",
+        TypeScript: "#3178c6",
         Go: "#00ADD8",
+        C: "#555555",
+        "C++": "#f34b7d",
+        Rust: "#dea584",
         HTML: "#e34c26",
         CSS: "#563d7c",
         Shell: "#89e051",
         Cython: "#fedf5b"
     };
 
-    function createRepoCard(repo) {
+    function getRepoColumnClass(count) {
+        if (count === 1) {
+            return "col-12 col-lg-8";
+        }
+        if (count === 3) {
+            return "col-12 col-md-6 col-lg-4";
+        }
+        return "col-12 col-md-6";
+    }
+
+    function createRepoCard(repo, visibleCount) {
         const col = document.createElement("div");
-        col.className = PINNED_REPOS.length === 1 ? "col-12 col-lg-8" : "col-12 col-md-6";
+        col.className = getRepoColumnClass(visibleCount);
 
         const card = document.createElement("article");
         card.className = "sw-card sw-card-interactive sw-repo-card";
@@ -149,9 +172,10 @@
             return;
         }
 
+        const reposToShow = PINNED_REPOS.slice(0, MAX_PINNED_REPOS);
         container.innerHTML = "";
-        PINNED_REPOS.forEach(function (repo) {
-            const elements = createRepoCard(repo);
+        reposToShow.forEach(function (repo) {
+            const elements = createRepoCard(repo, reposToShow.length);
             container.appendChild(elements.col);
             hydrateRepoMetadata(repo, elements);
         });
