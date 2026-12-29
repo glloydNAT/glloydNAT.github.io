@@ -505,3 +505,198 @@ a:hover {
     border-color: var(--sw-sage);
     color: var(--sw-sage);
 }
+
+/* Blog & Technical Writing */
+.sw-blog-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.sw-blog-card-title {
+    font-family: var(--sw-font-serif);
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.6rem;
+}
+
+.sw-blog-card-title a {
+    color: var(--sw-ink);
+    text-decoration: none;
+}
+
+.sw-blog-card-title a:hover {
+    color: var(--sw-accent);
+}
+
+.sw-blog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    font-size: 0.85rem;
+    color: var(--sw-muted);
+    margin-bottom: 0.75rem;
+}
+
+.sw-article-header {
+    padding: 3.5rem 0 2.5rem;
+    background: radial-gradient(circle at 85% 15%, rgba(181, 131, 56, 0.08), transparent 45%),
+                radial-gradient(circle at 10% 80%, rgba(158, 71, 42, 0.06), transparent 40%),
+                var(--sw-bg);
+    border-bottom: 1px solid var(--sw-border);
+}
+
+.sw-article-title {
+    font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.2;
+    max-width: 48rem;
+    margin-bottom: 1rem;
+}
+
+.sw-article-wrap {
+    max-width: 48rem;
+}
+
+.sw-article-body {
+    font-size: 1.06rem;
+    line-height: 1.75;
+    color: var(--sw-ink);
+}
+
+.sw-article-body p {
+    margin-bottom: 1.25rem;
+}
+
+.sw-article-body h2 {
+    font-size: 1.55rem;
+    font-weight: 700;
+    margin-top: 2.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--sw-border);
+}
+
+.sw-article-body h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--sw-accent);
+    margin-top: 1.85rem;
+    margin-bottom: 0.75rem;
+}
+
+.sw-article-body ul,
+.sw-article-body ol {
+    margin-bottom: 1.35rem;
+    padding-left: 1.45rem;
+}
+
+.sw-article-body li {
+    margin-bottom: 0.65rem;
+}
+
+.sw-article-body code {
+    font-family: var(--sw-font-mono);
+    font-size: 0.88em;
+    background-color: var(--sw-surface-alt);
+    color: var(--sw-ink);
+    border: 1px solid var(--sw-border);
+    border-radius: 0.25rem;
+    padding: 0.1rem 0.35rem;
+    word-break: break-word;
+}
+
+.sw-article-toc {
+    background-color: var(--sw-surface);
+    border: 1px solid var(--sw-border);
+    border-left: 4px solid var(--sw-sage);
+    border-radius: 0.65rem;
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--sw-shadow-sm);
+}
+
+.sw-article-toc-title {
+    font-family: var(--sw-font-serif);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.65rem;
+    color: var(--sw-ink);
+}
+
+.sw-article-toc ol {
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: 0.92rem;
+}
+
+.sw-article-toc li + li {
+    margin-top: 0.35rem;
+}
+
+.sw-article-toc a {
+    color: var(--sw-muted);
+    text-decoration: none;
+}
+
+.sw-article-toc a:hover {
+    color: var(--sw-accent);
+    text-decoration: underline;
+}
+
+.sw-article-table-wrap {
+    margin: 1.75rem 0;
+    border: 1px solid var(--sw-border);
+    border-radius: 0.65rem;
+    overflow: hidden;
+    background-color: var(--sw-surface);
+    box-shadow: var(--sw-shadow-sm);
+}
+
+.sw-article-table {
+    margin-bottom: 0;
+    font-size: 0.93rem;
+}
+
+.sw-article-table thead th {
+    background-color: var(--sw-surface-alt);
+    color: var(--sw-ink);
+    font-family: var(--sw-font-serif);
+    font-weight: 700;
+    border-bottom: 2px solid var(--sw-border-strong);
+    padding: 0.85rem 1rem;
+    white-space: nowrap;
+}
+
+.sw-article-table tbody td {
+    padding: 0.75rem 1rem;
+    border-color: var(--sw-border);
+    vertical-align: top;
+}
+
+.sw-article-table tbody td:first-child {
+    font-weight: 600;
+    color: var(--sw-ink);
+    white-space: nowrap;
+}
+
+.sw-article-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    margin-bottom: 1.25rem;
+}
+
+@media (max-width: 767.98px) {
+    .sw-article-header {
+        padding: 2.5rem 0 1.75rem;
+    }
+
+    .sw-article-table tbody td:first-child {
+        white-space: normal;
+    }
+}

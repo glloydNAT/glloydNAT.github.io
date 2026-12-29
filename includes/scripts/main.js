@@ -26,7 +26,7 @@
             owner: "glloydNAT",
             name: "polyglotAstroOS",
             url: "https://github.com/glloydNAT/polyglotAstroOS",
-            fallbackDescription: "Public repository on GitHub.",
+            fallbackDescription: "Single-file PNG + HTML + ZIP polyglot (~2.64 MiB) that boots RISC-V 32-bit musl Linux in WebAssembly (TinyEMU) with a live zodiac clock framebuffer, BusyBox shell, and SHA-256 verified payloads.",
             tags: ["GitHub", "Pinned"]
         }
     ];

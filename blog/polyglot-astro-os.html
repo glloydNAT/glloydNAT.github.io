@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>polyglotAstroOS: Technical Implementation and Comparative Analysis — Garrett Ross Lloyd</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="Dissecting the build pipeline, PNG+HTML+ZIP polyglot layout, RISC-V 32-bit musl Linux guest, ephemera framebuffer app, and TinyEMU WebAssembly host behind polyglotAstroOS.">
+
+    <!-- Open Graph / Facebook / LinkedIn -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://glloydnat.github.io/blog/polyglot-astro-os.html">
+    <meta property="og:title"
+        content="polyglotAstroOS: Technical Implementation and Comparative Analysis in Browser-Based OS Emulation">
+    <meta property="og:description"
+        content="Dissecting the build pipeline, PNG+HTML+ZIP polyglot layout, RISC-V 32-bit musl Linux guest, ephemera framebuffer app, and TinyEMU WebAssembly host behind polyglotAstroOS.">
+    <meta property="og:image" content="https://glloydnat.github.io/files/socialLogo.jpg">
+
+    <!-- X (Twitter) -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title"
+        content="polyglotAstroOS: Technical Implementation and Comparative Analysis in Browser-Based OS Emulation">
+    <meta name="twitter:description"
+        content="Dissecting the build pipeline, PNG+HTML+ZIP polyglot layout, RISC-V 32-bit musl Linux guest, ephemera framebuffer app, and TinyEMU WebAssembly host behind polyglotAstroOS.">
+    <meta name="twitter:image" content="https://glloydnat.github.io/files/socialLogo.jpg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+
+    <link rel="stylesheet" href="../includes/scripts/bootstrap.min.css" />
+    <link rel="stylesheet" href="../includes/styles/style.css" />
+
+    <script src="../includes/scripts/bootstrap.bundle.min.js" defer></script>
+    <script src="../includes/scripts/main.js" defer></script>
+</head>
+
+<body>
+    <div class="sw-horizon-bar" aria-hidden="true"></div>
+
+    <nav class="navbar navbar-expand-lg sticky-top sw-navbar" id="navbar" aria-label="Primary navigation">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">Garrett <span>Lloyd</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#research">Research</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#repositories">Repositories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#skills">Skills</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#experience">Experience &amp; Publications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#cv">CV</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">Blog</a>
+                    </li>
+                    <li class="d-none d-lg-block nav-divider" aria-hidden="true"></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../DigitalMera/index.html" target="_blank"
+                            rel="noopener noreferrer">DigitalMera</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://github.com/glloydNAT" target="_blank"
+                            rel="noopener noreferrer">GitHub</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://orcid.org/0009-0009-0937-300X" target="_blank"
+                            rel="noopener noreferrer">ORCID</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#top" data-email-trigger>Email</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="sw-article-header" id="top">
+        <div class="container">
+            <a class="sw-article-back" href="index.html">&larr; Back to Blog</a>
+            <div class="d-block">
+                <div class="sw-eyebrow">Systems &amp; WebAssembly</div>
+            </div>
+            <h1 class="sw-article-title">
+                polyglotAstroOS: Technical Implementation and Comparative Analysis in Browser-Based OS Emulation
+            </h1>
+            <div class="sw-blog-meta mb-3">
+                <span>By <strong>Garrett Ross Lloyd</strong></span>
+                <span aria-hidden="true">&middot;</span>
+                <time datetime="2026-12-29">December 29, 2026</time>
+                <span aria-hidden="true">&middot;</span>
+                <span>11 min read</span>
+                <span aria-hidden="true">&middot;</span>
+                <a href="https://github.com/glloydNAT/polyglotAstroOS" target="_blank"
+                    rel="noopener noreferrer">glloydNAT/polyglotAstroOS &nearr;</a>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="sw-pill sw-pill-sage">Polyglot</span>
+                <span class="sw-pill">WebAssembly</span>
+                <span class="sw-pill">RISC-V</span>
+                <span class="sw-pill">Linux</span>
+                <span class="sw-pill">TinyEMU</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="sw-section">
+            <div class="container">
+                <div class="row g-5">
+                    <div class="col-lg-8 order-2 order-lg-1">
+                        <article class="sw-article-wrap sw-article-body">
+                            <p>
+                                Single-file polyglot operating systems compress an entire software stack—bootloader,
+                                kernel, user-space runtime, WebAssembly virtual machine, and user-facing assets—into a
+                                format that satisfies multiple unrelated file parsers at once.
+                                <strong>polyglotAstroOS</strong>
+                                (<a href="https://github.com/glloydNAT/polyglotAstroOS" target="_blank"
+                                    rel="noopener noreferrer"><code>glloydNAT/polyglotAstroOS</code></a>)
+                                demonstrates this pattern in a ~2.64 MiB PNG + HTML + ZIP polyglot
+                                (<code>dist/astro-clock-os.png</code>) that renders as a valid 512&times;512 cover
+                                image, extracts cleanly as a ZIP archive, and boots a minimal RISC-V 32-bit musl Linux
+                                6.6.63 environment inside a stripped TinyEMU WebAssembly virtual machine when opened as
+                                <code>.html</code>. Upon booting, it renders a live circular astrological wheel and
+                                planetary ephemeris directly to the Linux framebuffer (<code>/dev/fb0</code>), exposes
+                                an interactive BusyBox <code>ash</code> shell on <code>/dev/hvc0</code>, and synthesizes
+                                a General MIDI soundtrack in the browser without external servers or soundfont
+                                downloads.
+                            </p>
+
+                            <p>
+                                To understand how polyglotAstroOS achieves its ~2.64 MiB footprint and deterministic
+                                boot behavior, this writeup dissects its build pipeline and four architectural
+                                layers—polyglot file packing, the Buildroot guest OS, the <code>/dev/fb0</code> C99
+                                application, and the TinyEMU/WebAudio host—before comparing its design against Dope OS
+                                (<code>os.allar.lol</code>) and the broader ecosystem of browser-based OS emulators
+                                (LinuxPDF, JSLinux, v86, PicOS, and SVG Linux).
+                            </p>
+
+                            <h2 id="polyglot-construction">1. Polyglot File Construction and Integrity Verification</h2>
+                            <p>
+                                A polyglot file exploits the fact that different format specifications inspect different
+                                byte offsets and ignore data outside their own structural boundaries. As documented in
+                                InfoSecREDD/PolyZip, glotfiles, and the polyglotAstroOS repository, image decoders read
+                                forward from byte 0 and skip unrecognized metadata chunks, HTML parsers scan for markup
+                                tags while ignoring preceding binary bytes, and ZIP archive utilities scan backward from
+                                the end of the file to locate the End of Central Directory (<code>PK\x05\x06</code>)
+                                record.
+                            </p>
+
+                            <h3 id="byte-layout">1.1 Four-Part Byte Layout and Build Pipeline</h3>
+                            <p>
+                                In polyglotAstroOS, the top-level orchestrator <code>scripts/build_all.sh</code>
+                                compiles the TinyEMU and <code>unlzma</code> WebAssembly modules, runs
+                                <code>scripts/build_linux.sh</code> inside Docker to produce OpenSBI, Linux 6.6.63,
+                                <code>rootfs.cpio</code>, and <code>astro-clock</code>, and invokes
+                                <code>scripts/pack_polyglot.py</code> to assemble <code>dist/astro-clock-os.png</code>
+                                in four contiguous segments so that image viewers, browsers, and archive extractors each
+                                parse a valid structure without corrupting one another.
+                            </p>
+                            <ol>
+                                <li>
+                                    <strong>PNG Signature and IHDR Header:</strong> Offset 0 begins with the standard
+                                    8-byte PNG signature followed immediately by the <code>IHDR</code> image header
+                                    chunk defining the 512&times;512 cover image.
+                                </li>
+                                <li>
+                                    <strong>Embedded HTML/JS Loader (<code>tEXt</code> Chunk):</strong> Immediately
+                                    after <code>IHDR</code>, <code>pack_polyglot.py</code> injects a PNG
+                                    <code>tEXt</code> chunk with a valid big-endian length and CRC32 checksum, wrapping
+                                    the single-page <code>src/web/loader.html</code> template inside
+                                    <code>--&gt;\n...\n&lt;!--</code> comment markers. Standard image viewers ignore
+                                    the <code>tEXt</code> chunk and decode pixels normally, whereas a browser opening
+                                    the renamed <code>.html</code> file treats the binary PNG header as leading comment
+                                    text, closes the comment at <code>--&gt;</code>, executes the HTML/JavaScript
+                                    loader, and comments out the trailing binary chunks at <code>&lt;!--</code>.
+                                </li>
+                                <li>
+                                    <strong>Image Pixel Data (<code>IDAT</code> through <code>IEND</code>):</strong>
+                                    The remaining chunks of <code>./assets/cover.png</code> follow intact up to the
+                                    <code>IEND</code> terminator. Re-encoding <code>dist/astro-clock-os.png</code> with
+                                    lossy or recompressing image tools after packing would strip both the
+                                    <code>tEXt</code> chunk and the trailing archive.
+                                </li>
+                                <li>
+                                    <strong>Shifted Trailing ZIP Archive:</strong> Immediately after <code>IEND</code>,
+                                    <code>pack_polyglot.py</code> appends a ZIP archive containing the compressed
+                                    kernel, <code>initramfs</code>, OpenSBI firmware, WebAssembly modules, and MIDI
+                                    track. Because ZIP readers resolve entries relative to the start of the file,
+                                    <code>pack_polyglot.py</code> shifts every Central Directory
+                                    (<code>PK\x01\x02</code>) local-header relative offset and the End of Central
+                                    Directory (<code>PK\x05\x06</code>) central-directory offset by the exact byte
+                                    length of the preceding PNG and <code>tEXt</code> prefix. As observed across both
+                                    polyglotAstroOS and Dope OS, some built-in unzip utilities (such as macOS's native
+                                    <code>unzip</code>) struggle with polyglot offsets, whereas <code>7z t</code> and
+                                    <code>tar -tf</code> verify and extract all entries cleanly.
+                                </li>
+                            </ol>
+
+                            <h3 id="manifests-fallbacks">1.2 Build-Time Manifests and <code>file://</code> Opaque-Origin Fallbacks</h3>
+                            <p>
+                                Polyglot files distributed via web mirrors or social platforms face two distinct
+                                integrity hazards: silent platform recompression (which strips hidden chunks) and
+                                malicious tampering. To address this, <code>pack_polyglot.py</code> computes the full
+                                64-hex-character SHA-256 digest of every critical payload component before packing,
+                                injects an <code>EXPECTED_HASHES</code> manifest directly into the HTML/JS loader, and
+                                emits a companion <code>dist/SHA256SUMS</code> file for out-of-band verification of the
+                                final PNG.
+                            </p>
+                            <p>
+                                At boot time, the browser loader unpacks the trailing ZIP and verifies all six payload
+                                components before instantiating WebAssembly or booting the kernel. Opening a polyglot
+                                <code>.html</code> file directly from local disk (<code>file://</code>) introduces a
+                                subtle browser constraint: as documented in W3C WebAppSec discussions and
+                                polyglotAstroOS's README, browsers treat <code>file://</code> URLs as opaque origins,
+                                blocking <code>fetch(location.href)</code> and restricting <code>crypto.subtle</code> in
+                                non-secure contexts. Rather than failing on <code>file://</code>, polyglotAstroOS adapts
+                                dynamically:
+                            </p>
+                            <ul>
+                                <li>
+                                    <strong>Local File-Loader Bar:</strong> When <code>fetch(location.href)</code> is
+                                    blocked on <code>file://</code>, the UI automatically surfaces a compact
+                                    drag-and-drop and file-picker bar so the user can supply
+                                    <code>astro-clock-os.html</code> or <code>astro-clock-os.png</code> directly from
+                                    disk.
+                                </li>
+                                <li>
+                                    <strong>Pure-JS SHA-256 Fallback:</strong> When <code>crypto.subtle</code> is
+                                    unavailable in an insecure or opaque <code>file://</code> context, the loader falls
+                                    back to a built-in pure-JavaScript SHA-256 implementation so all six component
+                                    checksums are still verified before execution.
+                                </li>
+                            </ul>
+
+                            <h2 id="guest-os">2. Guest Operating System: RISC-V 32-bit Linux 6.6.63 and Buildroot</h2>
+                            <p>
+                                The guest operating system is built inside a Dockerized Buildroot environment
+                                (<code>scripts/build_linux.sh</code>) using a custom <code>br2-external</code> tree
+                                (<code>br2-external/</code>) targeting 32-bit RISC-V (<code>riscv32</code>) with an MMU
+                                and <code>musl</code> libc. Choosing an MMU-enabled <code>riscv32</code> +
+                                <code>musl</code> target avoids glibc footprint overhead while retaining musl 1.2.5+'s
+                                64-bit <code>time_t</code> support everywhere—an important detail for an astrological
+                                clock computing Julian Dates and planetary ephemerides well beyond 2038.
+                                (<code>dietlibc</code> lacks RISC-V support, and <code>uClibc-ng</code> is only
+                                necessary for no-MMU <code>riscv32</code> targets.)
+                            </p>
+
+                            <h3 id="kernel-initramfs">2.1 Kernel, Firmware, and <code>initramfs</code> Packaging</h3>
+                            <p>
+                                To eliminate VirtIO block storage drivers and remote HTTP disk streaming inside the
+                                TinyEMU WebAssembly build, Buildroot outputs an LZMA-compressed <code>initramfs</code>
+                                (<code>rootfs.cpio</code>) rather than an ext2 block image (<code>/dev/vda</code>). The
+                                guest boots OpenSBI alongside Linux kernel 6.6.63 configured with
+                                <code>console=hvc0 earlycon=sbi</code> for serial diagnostics and Simple Framebuffer
+                                (<code>simplefb</code> / <code>/dev/fb0</code>) enabled for graphics. No X11, SDL, or
+                                Mesa stack is included inside the guest.
+                            </p>
+                            <p>
+                                Because polyglotAstroOS runs inside an ephemeral browser VM with no assumed hardware
+                                real-time clock (RTC), the host injects time and observer coordinates at boot via
+                                TinyEMU's kernel command line: <code>astro_epoch=&lt;unix_sec&gt;</code>,
+                                <code>astro_tz=&lt;offset_min&gt;</code>, <code>astro_lat=&lt;deg&gt;</code>, and
+                                <code>astro_lon=&lt;deg&gt;</code>. The init scripts or <code>astro-clock</code> itself
+                                parse these parameters directly from <code>/proc/cmdline</code> to seed the clock and
+                                geographic horizon.
+                            </p>
+
+                            <h3 id="busybox-dual-display">2.2 Trimmed BusyBox and Dual-Display Initialization</h3>
+                            <p>
+                                Rather than shipping a full desktop or a single-purpose locked-down binary,
+                                polyglotAstroOS uses <code>scripts/merge_busybox.py</code> to merge a minimal BusyBox
+                                configuration fragment onto <code>make allnoconfig</code>. This keeps the BusyBox binary
+                                compact while omitting dead-weight networking (<code>httpd</code>, <code>ifconfig</code>,
+                                <code>wget</code>) and block-storage utilities (<code>fdisk</code>, <code>mkfs.*</code>,
+                                <code>lsblk</code>) that have no backing hardware in the stripped VM.
+                            </p>
+                            <p>
+                                At boot, <code>/etc/init.d/rcS</code> mounts virtual filesystems (<code>/proc</code> and
+                                <code>/sys</code>, with <code>/dev</code> handled by kernel <code>devtmpfs</code>),
+                                seeds clock/location state, and launches <code>/usr/bin/astro-clock</code> in the
+                                background on <code>/dev/fb0</code>. Meanwhile, <code>/etc/inittab</code> attaches an
+                                interactive BusyBox <code>ash</code> shell (<code>::askfirst:/bin/sh</code>) to
+                                <code>/dev/hvc0</code>. Because <code>astro-clock</code> writes exclusively to
+                                <code>/dev/fb0</code> and leaves <code>/dev/hvc0</code> free, clicking inside the
+                                browser's collapsible <code>hvc0</code> serial console panel and pressing Enter drops
+                                the user into a live Linux shell (<code>#</code>) while the circular zodiac wheel
+                                continues updating once per second on the <code>&lt;canvas&gt;</code> above.
+                            </p>
+
+                            <h2 id="userspace-app">3. User-Space Application: <code>/usr/bin/astro-clock</code> and <code>ephemera</code></h2>
+                            <p>
+                                To stay well below the multi-megabyte size of C++ astrology suites such as Astrolog 8.00
+                                (~5.81 MB source archive), polyglotAstroOS implements <code>/usr/bin/astro-clock</code>
+                                in pure C99 (<code>src/astro-clock/</code>) linked against <code>musl</code> and
+                                <code>intellecat/ephemera</code>. <code>ephemera</code> is an MIT-licensed,
+                                dependency-free C ephemeris library supporting 22 house systems and 42 ayanamsas while
+                                shipping planetary, solar, lunar, and Pluto data in an 83 KB binary table
+                                (<code>eph-1as.bin</code>), achieving ~0.5&Prime; precision across the years 1550–2650.
+                            </p>
+                            <p>
+                                At startup, <code>astro-clock</code> loads
+                                <code>/usr/share/ephemera/eph-1as.bin</code> into RAM once via
+                                <code>eph_load_file()</code>. It then opens <code>/dev/fb0</code>, queries screen
+                                geometry and pixel format through <code>FBIOGET_VSCREENINFO</code> and
+                                <code>FBIOGET_FSCREENINFO</code>, and <code>mmap</code>s the framebuffer directly. To
+                                prevent visual tearing or flicker during once-per-second updates, each frame is composed
+                                in a RAM back-buffer using an embedded 8&times;8 bitmap font and geometric rasterization
+                                routines, then copied cleanly into <code>/dev/fb0</code>.
+                            </p>
+                            <p>
+                                For every tick, <code>astro-clock</code> computes the Universal Time Julian Date
+                                (<code>eph_julian_date</code>) and calls <code>eph_position_apparent_ut</code>
+                                (converting returned radians into degrees and zodiac signs) to render two synchronized
+                                panes:
+                            </p>
+                            <ul>
+                                <li>
+                                    <strong>Circular Zodiac and House Wheel (Left Pane):</strong> Draws a concentric
+                                    outer sign ring (12 &times; 30&deg; sectors with tick marks and sign labels) and an
+                                    inner Placidus house ring computed from <code>astro_lat</code> and
+                                    <code>astro_lon</code>, orienting the Ascendant (ASC) at the 9 o'clock horizon and
+                                    Midheaven (MC) at the top. Eleven celestial bodies (Su, Mo, Me, Ve, Ma, Ju, Sa, Ur,
+                                    Ne, Pl, and NN) are plotted at their exact ecliptic longitudes inside their
+                                    corresponding house sectors, connected by optional aspect lines across the center.
+                                </li>
+                                <li>
+                                    <strong>Ephemeris Table and Astronomical Readouts (Right Pane, Header, and
+                                        Footer):</strong> Displays local time and timezone, UTC time, Julian Date,
+                                    Local Sidereal Time, observer coordinates, active house system, and
+                                    <code>[TROPICAL]</code> / <code>[SIDEREAL]</code> mode in the header. The main table
+                                    lists each body's sign, <code>DD&deg;MM'SS"</code> degree, house (01–12), daily
+                                    speed (&deg;/d), and a red-highlighted <code>[R]</code> flag when retrograde
+                                    (<code>speed &lt; 0</code>). The footer renders a lunar phase progress bar with
+                                    illumination/elongation, ASC/MC readouts, and the next upcoming eclipse.
+                                </li>
+                            </ul>
+
+                            <h2 id="virtualization-audio">4. Virtualization, Decompression, and Web Audio Execution</h2>
+                            <p>
+                                On the browser side, polyglotAstroOS pairs a stripped build of Fabrice Bellard's
+                                MIT-licensed TinyEMU with a standalone LZMA decoder and a sample-free General MIDI
+                                synthesizer.
+                            </p>
+
+                            <h3 id="tinyemu-unlzma">4.1 Stripped TinyEMU Wasm and <code>unlzma.wasm</code></h3>
+                            <p>
+                                Stock TinyEMU supports both RISC-V (RV128IMAFDQC with SoftFP) and KVM-accelerated x86,
+                                alongside PCI, SLIRP user-mode networking, VirtIO block devices, VirtIO 9P HTTP
+                                filesystems, and SDL graphics. For polyglotAstroOS, <code>src/tinyemu-wasm/</code>
+                                strips out <code>pc_machine_class</code>, SLIRP networking, PCI, and remote HTTP block
+                                streaming—retaining only the RISC-V CPU/board core, HTIF/VirtIO console
+                                (<code>0x40008000</code> wired two-way to the browser's <code>hvc0</code> panel), and
+                                <code>simplefb.c</code> (<code>FBDevice</code>), whose <code>simplefb_refresh</code>
+                                updates are forwarded to a JavaScript callback that paints onto an HTML5
+                                <code>&lt;canvas&gt;</code>.
+                            </p>
+                            <p>
+                                TinyEMU's loader (<code>machine.c</code> / <code>machine.h</code>) is modified so
+                                <code>VM_FILE_BIOS</code> (OpenSBI), <code>VM_FILE_KERNEL</code>, and
+                                <code>VM_FILE_INITRD</code> load directly from in-memory buffers rather than filesystem
+                                paths or HTTP, with <code>vm_add_cmdline</code> injecting the browser's timestamp,
+                                timezone, and coordinates before <code>virt_machine_init</code>. Guest RAM
+                                (<code>memory_size</code>) is capped at 64 MB. As documented in WebKit bug reports and
+                                mobile Safari memory analyses, compressed payloads expand roughly 3&times; in active RAM
+                                during decompression, and iOS Jetsam terminates WebKit tabs when per-tab memory crosses
+                                ~250–350 MB—making a 64 MB guest ceiling essential for mobile stability alongside the
+                                sub-5 MB download budget.
+                            </p>
+                            <p>
+                                Because the browser's native <code>DecompressionStream</code> API supports GZIP and
+                                Deflate—but not LZMA—polyglotAstroOS bundles a standalone <code>unlzma.wasm</code>
+                                decoder (~8.5 KB, compiled from <code>src/tinyemu-wasm/</code>) to unpack OpenSBI, Linux
+                                6.6.63, and <code>rootfs.cpio</code> at high compression ratios before copying them into
+                                TinyEMU's linear memory.
+                            </p>
+
+                            <h3 id="webaudio-tinysynth">4.2 Synchronous Autoplay Compliance with <code>webaudio-tinysynth</code></h3>
+                            <p>
+                                To play <code>./assets/age_of_aquarius.mid</code> at boot without bundling
+                                multi-megabyte SoundFont PCM banks, the HTML/JS loader embeds
+                                <code>webaudio-tinysynth.min.js</code> (~42.2 KB, Apache-2.0), a zero-dependency Web
+                                Audio General MIDI synthesizer and sequencer.
+                            </p>
+                            <p>
+                                Modern browsers (Chrome, Firefox, and Safari) enforce strict autoplay policies that
+                                block <code>AudioContext</code> startup unless triggered synchronously inside a user
+                                gesture. Because polyglotAstroOS performs asynchronous
+                                <code>await crypto.subtle.digest(...)</code> checksum checks and WebAssembly
+                                instantiation before booting Linux, waiting until after verification to initialize audio
+                                would lose the browser's user-gesture token. Consequently, the Boot button's click
+                                handler constructs or resumes <code>new AudioContext()</code> synchronously at the very
+                                top of the handler—before any <code>await</code>—and binds it via
+                                <code>synth.setAudioContext(ctx)</code>, then feeds the verified MIDI
+                                <code>ArrayBuffer</code> into <code>synth.loadMIDI()</code> and
+                                <code>synth.playMIDI()</code>.
+                            </p>
+
+                            <h2 id="comparative-analysis">5. Comparative Analysis: polyglotAstroOS vs. Dope OS</h2>
+                            <p>
+                                Both polyglotAstroOS and ProgrammingAllar's Dope OS (<code>os.allar.lol</code>, December
+                                2026) belong to the same family of single-file PNG + HTML + ZIP polyglot Linux
+                                distributions that unpack via <code>unlzma.wasm</code> and render directly to an HTML5
+                                <code>&lt;canvas&gt;</code>. However, their architectural choices diverge sharply across
+                                target ISA, emulator origin, integrity verification, and payload focus.
+                            </p>
+                            <p>
+                                In Dope OS, the developer built a custom 64-bit ARM (ARM64) virtual machine from
+                                scratch—splitting CPU execution (<code>machine-cpu.wasm</code>) from system peripherals
+                                and the memory bus (<code>machine.wasm</code>)—to boot a Clang/LLVM-compiled Linux
+                                7.3.10 kernel (3.67 MB uncompressed) with ~97 MB of guest RAM and a 1280&times;800
+                                framebuffer running <code>fbDOOM</code> alongside snake, Conway's Game of Life, a text
+                                editor, and a keyboard piano. By contrast, polyglotAstroOS adapts a stripped TinyEMU
+                                RISC-V emulator to boot Linux 6.6.63 (<code>riscv32</code> + <code>musl</code>) in 64 MB
+                                of RAM, trading Dope OS's 5-format polyglot trick (PNG/GIF, HTML, ZIP, macOS DMG, and
+                                ISO 9660 at byte 32,768) for a leaner ~2.64 MiB single-file footprint and a
+                                domain-specific C99 framebuffer application paired with Web Audio MIDI synthesis.
+                            </p>
+
+                            <div class="sw-article-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table sw-article-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Architectural Dimension</th>
+                                                <th>polyglotAstroOS</th>
+                                                <th>Dope OS (<code>dopeos.png</code> / <code>dopeos.gif</code>)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Total Polyglot Size</td>
+                                                <td>~2.64 MiB (512&times;512 PNG)</td>
+                                                <td>4.1 MB PNG (4.08 MB LZMA from 13.4+ MB raw); 6.4 MB GIF; 4.0 MB HTML; 2.9 MB <code>doom.html</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Polyglot Formats</td>
+                                                <td>3 formats: PNG + HTML + ZIP</td>
+                                                <td>5 formats: PNG (or GIF) + HTML + ZIP + macOS DMG + ISO 9660</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Emulator &amp; ISA</td>
+                                                <td>Stripped TinyEMU (<code>riscv32</code> MMU)</td>
+                                                <td>Custom from-scratch VM: <code>machine-cpu.wasm</code> + <code>machine.wasm</code> (ARM64)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Guest Kernel &amp; Libc</td>
+                                                <td>Linux 6.6.63 + OpenSBI + <code>musl</code> + trimmed BusyBox (<code>ash</code>)</td>
+                                                <td>Linux 7.3.10 (3.67 MB Clang/LLVM) + <code>shell.cpio</code> (7.43 MB uncompressed)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Guest RAM &amp; Display</td>
+                                                <td>64 MB RAM; <code>/dev/fb0</code> (<code>simplefb</code> &rarr; <code>&lt;canvas&gt;</code>) + <code>/dev/hvc0</code> shell</td>
+                                                <td>~97 MB RAM; 1280&times;800 virtual display + Dope Shell</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Decompression</td>
+                                                <td>Standalone <code>unlzma.wasm</code> (~8.5 KB)</td>
+                                                <td>Standalone <code>unlzma.wasm</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Boot Integrity Check</td>
+                                                <td>Full 64-hex SHA-256 across all 6 components (Web Crypto + pure-JS fallback) + <code>SHA256SUMS</code></td>
+                                                <td>Checks 4 critical binaries (kernel, system archive, 2 Wasm modules); prints 48-bit prefix on PNG + <code>SHA256SUMS</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Primary Workload &amp; Audio</td>
+                                                <td><code>/usr/bin/astro-clock</code> (<code>ephemera</code> 83 KB) + <code>webaudio-tinysynth</code> (~42.2 KB) MIDI</td>
+                                                <td><code>fbDOOM</code> (drag-and-drop WAD), snake, life, edit, piano, polyglot</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Source Availability</td>
+                                                <td>Fully open-source build pipeline (<code>br2-external</code>, Docker, Python packer)</td>
+                                                <td>Binary polyglot distribution + kernel patch/config/GPL license inside archive</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <p>
+                                A notable difference lies in integrity verification. Dope OS prints a 48-bit SHA-256
+                                prefix (<code>sha256 96273c754b59 checked at boot</code>) directly onto the cover image;
+                                security reviewers on Hackaday noted that a 48-bit prefix is short enough for
+                                theoretical collision attacks, and any in-file self-check primarily catches accidental
+                                corruption rather than a malicious mirror that rewrites both payload and check.
+                                polyglotAstroOS avoids truncated prefixes in its boot manifest—verifying full 256-bit
+                                digests for all six payload entries and pairing them with
+                                <code>dist/SHA256SUMS</code>—while adding a pure-JS SHA-256 fallback so verification
+                                still runs when <code>crypto.subtle</code> is restricted on <code>file://</code>.
+                            </p>
+
+                            <h2 id="broader-landscape">6. The Broader Browser OS Emulation Landscape</h2>
+                            <p>
+                                Beyond Dope OS, polyglotAstroOS sits at the intersection of several distinct browser
+                                virtualization lineages—each optimizing for different host environments, delivery
+                                models, and persistence capabilities.
+                            </p>
+                            <ul>
+                                <li>
+                                    <strong>LinuxPDF (<code>ading2210/linuxpdf</code>, 2025):</strong> Like
+                                    polyglotAstroOS, LinuxPDF modifies TinyEMU to boot a 32-bit Buildroot Linux system
+                                    (or 64-bit Alpine) from an in-memory buffer. However, because Chromium's PDF
+                                    JavaScript engine prohibits WebAssembly and disables V8's JIT compiler, LinuxPDF
+                                    compiles TinyEMU to <code>asm.js</code> via Emscripten 1.39.20, renders output as
+                                    ASCII characters inside a grid of PDF text fields, and accepts input via PDF form
+                                    buttons—resulting in 30–60 second boot times and over 100&times; execution slowdown.
+                                    Moving from PDF/<code>asm.js</code> to HTML/WebAssembly allows polyglotAstroOS to
+                                    run at near-native interpreter speeds with a true pixel framebuffer
+                                    (<code>/dev/fb0</code>) and Web Audio synthesis.
+                                </li>
+                                <li>
+                                    <strong>JSLinux / Stock TinyEMU:</strong> Fabrice Bellard's JSLinux compiles TinyEMU
+                                    with <code>Makefile.js</code> and streams disk blocks (<code>splitimg</code>) or
+                                    VirtIO 9P files (<code>vfsync</code>) on demand over HTTP. While HTTP streaming
+                                    enables large root filesystems and X11/Mesa environments without blowing up initial
+                                    page weight, it requires an active web server and network connectivity.
+                                    polyglotAstroOS trades away on-demand streaming to achieve offline, single-file
+                                    portability.
+                                </li>
+                                <li>
+                                    <strong>v86 (<code>copy/v86</code>):</strong> Targeting x86 rather than RISC-V, v86
+                                    is widely used for full desktop and server Linux emulation in the browser and
+                                    exposes a JavaScript <code>handle9p</code> hook on VirtIO 9P—allowing Linux mounts
+                                    or VM memory snapshots to persist in IndexedDB or the Origin Private File System
+                                    (OPFS). Because polyglotAstroOS strips VirtIO 9P and block devices to fit inside
+                                    2.64 MiB and targets double-click <code>file://</code> usage, it remains strictly
+                                    ephemeral across reloads.
+                                </li>
+                                <li>
+                                    <strong>PicOS &amp; SVG Linux (December 2026):</strong> Emerging alongside Dope OS,
+                                    PicOS demonstrated ~6 MB PNG/GIF Linux+Doom polyglots alongside a 46 MB variant
+                                    bundling Quake, NetHack, a C compiler, and 4-tab multiplayer Doom, while an earlier
+                                    SVG Linux experiment avoided the <code>.png</code> &rarr; <code>.html</code> rename
+                                    step entirely because SVG natively permits embedded script elements. polyglotAstroOS
+                                    intentionally stays near the ~2.64 MiB mark—well below the 50–100 MB range where
+                                    mobile cellular download times and ~3&times; RAM decompression buffers risk
+                                    triggering iOS Safari Jetsam kills.
+                                </li>
+                            </ul>
+
+                            <h3 id="file-origin-boundary">6.1 The <code>file://</code> Opaque-Origin Boundary vs. Persistence</h3>
+                            <p>
+                                The trade-off between single-file polyglot portability and persistent browser storage is
+                                structural rather than incidental. Modern browsers treat local <code>file://</code> URLs
+                                as opaque origins and do not grant them a standard secure context. Consequently, OPFS
+                                (<code>navigator.storage.getDirectory()</code>, which requires a secure context) and
+                                origin-scoped IndexedDB throw a <code>SecurityError</code> or fail to persist when a
+                                renamed <code>.html</code> polyglot is opened straight from disk.
+                            </p>
+                            <p>
+                                While native executable polyglots—such as Cosmopolitan's Redbean
+                                (<code>redbean.c</code>), a single-file Actually Portable Executable + ZIP polyglot
+                                that runs natively across six operating systems to serve web assets on a local
+                                <code>localhost</code> origin—can unlock a real origin and OPFS/IndexedDB persistence, a
+                                PNG cover cannot execute natively at byte 0 due to magic-signature collisions
+                                (<code>89 50 4E 47</code> vs. ELF/PE/APE). polyglotAstroOS resolves this tension cleanly
+                                by keeping its guest state stateless and seeding time and location dynamically from the
+                                browser at boot, so it behaves identically whether served over <code>127.0.0.1</code> or
+                                opened directly via <code>file://</code>.
+                            </p>
+
+                            <h2 id="takeaways">7. Architectural Trade-Offs and Engineering Takeaways</h2>
+                            <p>
+                                Examining polyglotAstroOS alongside Dope OS, LinuxPDF, JSLinux, and v86 highlights three
+                                enduring engineering principles for single-file browser operating systems:
+                            </p>
+                            <ol>
+                                <li>
+                                    <strong>ISA and Libc Selection Dominates Payload Budgets:</strong> Pairing
+                                    <code>riscv32</code> + <code>musl</code> + <code>make allnoconfig</code> BusyBox +
+                                    a pure-C99 application (<code>ephemera</code>) yields a complete Linux 6.6.63
+                                    graphical OS in ~2.64 MiB—roughly 35% smaller than Dope OS's 4.1 MB PNG—while
+                                    preserving 64-bit <code>time_t</code> via <code>musl</code> 1.2.5+.
+                                </li>
+                                <li>
+                                    <strong>Mobile Memory Ceilings Matter More Than Wire Size:</strong> At modern
+                                    5G/Wi-Fi speeds, downloading 2.64–4.1 MB takes fractions of a second, whereas
+                                    unpacking compressed payloads and allocating guest RAM inside a browser tab
+                                    multiplies active memory by ~3&times;. Capping guest RAM at 64 MB (versus 97 MB in
+                                    Dope OS or 256+ MB in desktop VMs) keeps total tab allocation safely below mobile
+                                    Safari's ~250–350 MB Jetsam termination threshold.
+                                </li>
+                                <li>
+                                    <strong><code>file://</code> Portability Requires Defensive Browser
+                                        Engineering:</strong> Because <code>file://</code> polyglots run in opaque
+                                    origins, zero-server execution requires explicit fallbacks—namely synchronous
+                                    <code>AudioContext</code> initialization before async crypto checks, a pure-JS
+                                    SHA-256 fallback when <code>crypto.subtle</code> is restricted, and a drag-and-drop
+                                    file loader when <code>fetch(location.href)</code> is blocked.
+                                </li>
+                            </ol>
+
+                            <hr class="my-5" style="border-color: var(--sw-border-strong);" />
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <a class="btn-sw-outline" href="index.html">&larr; All Blog Posts</a>
+                                <a class="btn-sw-primary" href="https://github.com/glloydNAT/polyglotAstroOS"
+                                    target="_blank" rel="noopener noreferrer">
+                                    View Repository on GitHub &rarr;
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+
+                    <aside class="col-lg-4 order-1 order-lg-2">
+                        <div class="sticky-lg-top" style="top: 5.5rem;">
+                            <nav class="sw-article-toc" aria-label="Table of contents">
+                                <div class="sw-article-toc-title">On This Page</div>
+                                <ol>
+                                    <li><a href="#polyglot-construction">Polyglot Construction &amp; Integrity</a></li>
+                                    <li><a href="#guest-os">Guest OS: RISC-V Linux &amp; Buildroot</a></li>
+                                    <li><a href="#userspace-app">User-Space App &amp; ephemera</a></li>
+                                    <li><a href="#virtualization-audio">TinyEMU Wasm &amp; Web Audio</a></li>
+                                    <li><a href="#comparative-analysis">polyglotAstroOS vs. Dope OS</a></li>
+                                    <li><a href="#broader-landscape">Browser OS Emulation Landscape</a></li>
+                                    <li><a href="#takeaways">Engineering Takeaways</a></li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="sw-footer">
+        <div class="container">
+            <div class="row gy-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="fw-semibold font-serif fs-5">Garrett Ross Lloyd</div>
+                    <div class="sw-footer-muted">
+                        &copy; 2026 Garrett Ross Lloyd, rights retained where applicable.
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="d-flex flex-wrap justify-content-md-end gap-3">
+                        <a href="../index.html">Home</a>
+                        <a href="index.html">Blog</a>
+                        <a href="#top" data-email-trigger>Email</a>
+                        <a href="https://github.com/glloydNAT" target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <a href="https://orcid.org/0009-0009-0937-300X" target="_blank"
+                            rel="noopener noreferrer">ORCID</a>
+                        <a href="../DigitalMera/index.html" target="_blank" rel="noopener noreferrer">DigitalMera</a>
+                        <a href="../files/GarrettLloyd_CV_12.14.26.pdf" target="_blank"
+                            rel="noopener noreferrer">CV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>
