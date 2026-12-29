@@ -21,6 +21,13 @@
             url: "https://github.com/glloydNAT/chessFlow",
             fallbackDescription: "Public repository on GitHub.",
             tags: ["GitHub", "Pinned"]
+        },
+        {
+            owner: "glloydNAT",
+            name: "polyglotAstroOS",
+            url: "https://github.com/glloydNAT/polyglotAstroOS",
+            fallbackDescription: "Public repository on GitHub.",
+            tags: ["GitHub", "Pinned"]
         }
     ];
 
