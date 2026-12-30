@@ -108,6 +108,8 @@
                 <span aria-hidden="true">&middot;</span>
                 <a href="https://github.com/glloydNAT/polyglotAstroOS" target="_blank"
                     rel="noopener noreferrer">glloydNAT/polyglotAstroOS &nearr;</a>
+                <span aria-hidden="true">&middot;</span>
+                <a href="../polyglotAstroOS/index.html"><strong>Launch Live Demo &rarr;</strong></a>
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <span class="sw-pill sw-pill-sage">Polyglot</span>
@@ -132,7 +134,7 @@
                                 <strong>polyglotAstroOS</strong>
                                 (<a href="https://github.com/glloydNAT/polyglotAstroOS" target="_blank"
                                     rel="noopener noreferrer"><code>glloydNAT/polyglotAstroOS</code></a>)
-                                demonstrates this pattern in a ~2.64 MiB PNG + HTML + ZIP polyglot
+                                demonstrates this pattern in a ~2.65 MiB PNG + HTML + ZIP polyglot
                                 (<code>dist/astro-clock-os.png</code>) that renders as a valid 512&times;512 cover
                                 image, extracts cleanly as a ZIP archive, and boots a minimal RISC-V 32-bit musl Linux
                                 6.6.63 environment inside a stripped TinyEMU WebAssembly virtual machine when opened as
@@ -148,15 +150,16 @@
                                     alt="polyglotAstroOS cover image showing a glowing blue and gold circular zodiac wheel with a constellation diagram, titled ASTRO-CLOCK NewZodiacus"
                                     class="figure-img img-fluid rounded border shadow-sm" width="512" height="512">
                                 <figcaption class="figure-caption mt-2">
-                                    <code>astro-clock-os.png</code> — the actual 512&times;512 (~2.64&nbsp;MiB)
-                                    PNG&nbsp;+&nbsp;HTML&nbsp;+&nbsp;ZIP polyglot artifact. Save it and rename to
-                                    <code>.html</code> to boot it in a browser, or inspect it with <code>7z</code> /
-                                    <code>tar</code> to extract the payload.
+                                    <code>astro-clock-os.png</code> — the actual 512&times;512 (~2.65&nbsp;MiB)
+                                    PNG&nbsp;+&nbsp;HTML&nbsp;+&nbsp;ZIP polyglot artifact.
+                                    <a href="../polyglotAstroOS/index.html">Boot it live in the browser &rarr;</a>,
+                                    save it and rename to <code>.html</code> to run offline, or inspect it with
+                                    <code>7z</code> / <code>tar</code> to extract the payload.
                                 </figcaption>
                             </figure>
 
                             <p>
-                                To understand how polyglotAstroOS achieves its ~2.64 MiB footprint and deterministic
+                                To understand how polyglotAstroOS achieves its ~2.65 MiB footprint and deterministic
                                 boot behavior, this writeup dissects its build pipeline and four architectural
                                 layers—polyglot file packing, the Buildroot guest OS, the <code>/dev/fb0</code> C99
                                 application, and the TinyEMU/WebAudio host—before comparing its design against Dope OS
@@ -440,7 +443,7 @@
                                 editor, and a keyboard piano. By contrast, polyglotAstroOS adapts a stripped TinyEMU
                                 RISC-V emulator to boot Linux 6.6.63 (<code>riscv32</code> + <code>musl</code>) in 64 MB
                                 of RAM, trading Dope OS's 5-format polyglot trick (PNG/GIF, HTML, ZIP, macOS DMG, and
-                                ISO 9660 at byte 32,768) for a leaner ~2.64 MiB single-file footprint and a
+                                ISO 9660 at byte 32,768) for a leaner ~2.65 MiB single-file footprint and a
                                 domain-specific C99 framebuffer application paired with Web Audio MIDI synthesis.
                             </p>
 
@@ -457,7 +460,7 @@
                                         <tbody>
                                             <tr>
                                                 <td>Total Polyglot Size</td>
-                                                <td>~2.64 MiB (512&times;512 PNG)</td>
+                                                <td>~2.65 MiB (512&times;512 PNG)</td>
                                                 <td>4.1 MB PNG (4.08 MB LZMA from 13.4+ MB raw); 6.4 MB GIF; 4.0 MB HTML; 2.9 MB <code>doom.html</code></td>
                                             </tr>
                                             <tr>
@@ -551,7 +554,7 @@
                                     exposes a JavaScript <code>handle9p</code> hook on VirtIO 9P—allowing Linux mounts
                                     or VM memory snapshots to persist in IndexedDB or the Origin Private File System
                                     (OPFS). Because polyglotAstroOS strips VirtIO 9P and block devices to fit inside
-                                    2.64 MiB and targets double-click <code>file://</code> usage, it remains strictly
+                                    2.65 MiB and targets double-click <code>file://</code> usage, it remains strictly
                                     ephemeral across reloads.
                                 </li>
                                 <li>
@@ -560,7 +563,7 @@
                                     bundling Quake, NetHack, a C compiler, and 4-tab multiplayer Doom, while an earlier
                                     SVG Linux experiment avoided the <code>.png</code> &rarr; <code>.html</code> rename
                                     step entirely because SVG natively permits embedded script elements. polyglotAstroOS
-                                    intentionally stays near the ~2.64 MiB mark—well below the 50–100 MB range where
+                                    intentionally stays near the ~2.65 MiB mark—well below the 50–100 MB range where
                                     mobile cellular download times and ~3&times; RAM decompression buffers risk
                                     triggering iOS Safari Jetsam kills.
                                 </li>
@@ -597,12 +600,12 @@
                                     <strong>ISA and Libc Selection Dominates Payload Budgets:</strong> Pairing
                                     <code>riscv32</code> + <code>musl</code> + <code>make allnoconfig</code> BusyBox +
                                     a pure-C99 application (<code>ephemera</code>) yields a complete Linux 6.6.63
-                                    graphical OS in ~2.64 MiB—roughly 35% smaller than Dope OS's 4.1 MB PNG—while
+                                    graphical OS in ~2.65 MiB—roughly 35% smaller than Dope OS's 4.1 MB PNG—while
                                     preserving 64-bit <code>time_t</code> via <code>musl</code> 1.2.5+.
                                 </li>
                                 <li>
                                     <strong>Mobile Memory Ceilings Matter More Than Wire Size:</strong> At modern
-                                    5G/Wi-Fi speeds, downloading 2.64–4.1 MB takes fractions of a second, whereas
+                                    5G/Wi-Fi speeds, downloading 2.65–4.1 MB takes fractions of a second, whereas
                                     unpacking compressed payloads and allocating guest RAM inside a browser tab
                                     multiplies active memory by ~3&times;. Capping guest RAM at 64 MB (versus 97 MB in
                                     Dope OS or 256+ MB in desktop VMs) keeps total tab allocation safely below mobile

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>polyglotAstroOS — Live Browser Demo — Garrett Ross Lloyd</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="Run polyglotAstroOS directly in your browser: a ~2.65 MiB PNG + HTML + ZIP polyglot that boots RISC-V 32-bit musl Linux 6.6.63 in TinyEMU WebAssembly with a live zodiac clock framebuffer, BusyBox shell, and General MIDI audio.">
+
+    <!-- Open Graph / Facebook / LinkedIn -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://glloydnat.github.io/polyglotAstroOS/">
+    <meta property="og:title" content="polyglotAstroOS — Live Browser Demo">
+    <meta property="og:description"
+        content="Boot a ~2.65 MiB PNG + HTML + ZIP polyglot running RISC-V 32-bit musl Linux 6.6.63 inside TinyEMU WebAssembly, complete with a live /dev/fb0 astrological clock, BusyBox shell, and Web Audio MIDI.">
+    <meta property="og:image" content="https://glloydnat.github.io/blog/astro-clock-os.png">
+
+    <!-- X (Twitter) -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="polyglotAstroOS — Live Browser Demo">
+    <meta name="twitter:description"
+        content="Boot a ~2.65 MiB PNG + HTML + ZIP polyglot running RISC-V 32-bit musl Linux 6.6.63 inside TinyEMU WebAssembly, complete with a live /dev/fb0 astrological clock, BusyBox shell, and Web Audio MIDI.">
+    <meta name="twitter:image" content="https://glloydnat.github.io/blog/astro-clock-os.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+
+    <link rel="stylesheet" href="../includes/scripts/bootstrap.min.css" />
+    <link rel="stylesheet" href="../includes/styles/style.css" />
+
+    <style>
+        .sw-emu-frame-wrap {
+            background-color: #070b16;
+            border: 1px solid var(--sw-border);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: var(--sw-shadow-sm, 0 8px 24px rgba(28, 34, 43, 0.08));
+        }
+
+        .sw-emu-frame {
+            display: block;
+            width: 100%;
+            height: 920px;
+            border: 0;
+            background-color: #070b16;
+        }
+
+        .sw-checksum-code {
+            font-family: var(--sw-font-mono);
+            font-size: 0.82rem;
+            background-color: var(--sw-surface-alt);
+            color: var(--sw-ink);
+            border: 1px solid var(--sw-border);
+            border-radius: 0.25rem;
+            padding: 0.15rem 0.45rem;
+            word-break: break-all;
+        }
+
+        @media (max-width: 767.98px) {
+            .sw-emu-frame {
+                height: 820px;
+            }
+        }
+    </style>
+
+    <script src="../includes/scripts/bootstrap.bundle.min.js" defer></script>
+    <script src="../includes/scripts/main.js" defer></script>
+</head>
+
+<body>
+    <div class="sw-horizon-bar" aria-hidden="true"></div>
+
+    <nav class="navbar navbar-expand-lg sticky-top sw-navbar" id="navbar" aria-label="Primary navigation">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">Garrett <span>Lloyd</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#research">Research</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#repositories">Repositories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#skills">Skills</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#experience">Experience &amp; Publications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#cv">CV</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../blog/index.html">Blog</a>
+                    </li>
+                    <li class="d-none d-lg-block nav-divider" aria-hidden="true"></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../DigitalMera/index.html" target="_blank"
+                            rel="noopener noreferrer">DigitalMera</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://github.com/glloydNAT" target="_blank"
+                            rel="noopener noreferrer">GitHub</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://orcid.org/0009-0009-0937-300X" target="_blank"
+                            rel="noopener noreferrer">ORCID</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#top" data-email-trigger>Email</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="sw-article-header" id="top">
+        <div class="container">
+            <a class="sw-article-back" href="../index.html#repositories">&larr; Back to Portfolio</a>
+            <div class="d-block">
+                <div class="sw-eyebrow">Interactive Demo &middot; Systems &amp; WebAssembly</div>
+            </div>
+            <h1 class="sw-article-title mb-2">polyglotAstroOS</h1>
+            <p class="sw-hero-bio mb-3">
+                A live ~2.65&nbsp;MiB single-file PNG&nbsp;+&nbsp;HTML&nbsp;+&nbsp;ZIP polyglot booting RISC-V 32-bit
+                <code>musl</code> Linux 6.6.63 inside TinyEMU WebAssembly—complete with a circular zodiac clock on
+                <code>/dev/fb0</code>, an interactive BusyBox shell on <code>/dev/hvc0</code>, and Web Audio General
+                MIDI synthesis.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="sw-pill sw-pill-sage">Polyglot</span>
+                <span class="sw-pill">WebAssembly</span>
+                <span class="sw-pill">RISC-V</span>
+                <span class="sw-pill">Linux 6.6.63</span>
+                <span class="sw-pill">TinyEMU</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn-sw-primary" href="astro-clock-os.html" target="_blank" rel="noopener noreferrer">
+                    Open Fullscreen &nearr;
+                </a>
+                <a class="btn-sw-outline" href="../blog/astro-clock-os.png" download="astro-clock-os.png">
+                    Download .png (Polyglot)
+                </a>
+                <a class="btn-sw-outline" href="../blog/polyglot-astro-os.html">
+                    Read Technical Writeup
+                </a>
+                <a class="btn-sw-outline" href="https://github.com/glloydNAT/polyglotAstroOS" target="_blank"
+                    rel="noopener noreferrer">
+                    GitHub Repo &nearr;
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="sw-section">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-12 col-xl-10">
+                        <div class="sw-emu-frame-wrap mb-4">
+                            <iframe class="sw-emu-frame" src="astro-clock-os.html"
+                                title="polyglotAstroOS live RISC-V Linux WebAssembly emulator"
+                                allow="geolocation" loading="eager"></iframe>
+                        </div>
+
+                        <div class="sw-card">
+                            <div class="row g-4">
+                                <div class="col-md-7">
+                                    <h2 class="h5 mb-2">Quick Start</h2>
+                                    <ul class="text-body-secondary mb-0 ps-3">
+                                        <li class="mb-1">
+                                            Click <strong>Boot</strong> inside the emulator to fetch and SHA-256 verify
+                                            all six payload components before booting Linux in 64&nbsp;MB of RAM.
+                                        </li>
+                                        <li class="mb-1">
+                                            Use <strong>Use GPS</strong> or edit <strong>Lat</strong> /
+                                            <strong>Lon</strong> to update the live planetary horizon and ephemeris.
+                                        </li>
+                                        <li class="mb-1">
+                                            Click inside the <code>hvc0</code> serial console and press
+                                            <kbd>Enter</kbd> to drop into the interactive BusyBox <code>ash</code>
+                                            shell while <code>astro-clock</code> stays running on the framebuffer.
+                                        </li>
+                                        <li>
+                                            Toggle <strong>Mute MIDI</strong> to control the synthesized General MIDI
+                                            soundtrack.
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-5">
+                                    <h2 class="h5 mb-2">Artifact Integrity</h2>
+                                    <p class="small text-body-secondary mb-2">
+                                        Both the embedded <code>astro-clock-os.html</code> and downloadable
+                                        <code>astro-clock-os.png</code> are byte-identical
+                                        (<strong>2,774,890 bytes</strong>, ~2.65&nbsp;MiB). Rename the
+                                        <code>.png</code> to <code>.html</code> to boot it offline, or inspect it with
+                                        <code>7z</code> / <code>tar</code>.
+                                    </p>
+                                    <div class="small text-body-secondary mb-1">SHA-256</div>
+                                    <div class="sw-checksum-code">0b609015c5ece100dddb771ac53c7f78409a13b25cfcb0b7ae8ab1501e37c1ff</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="sw-footer">
+        <div class="container">
+            <div class="row gy-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="fw-semibold font-serif fs-5">Garrett Ross Lloyd</div>
+                    <div class="sw-footer-muted">
+                        &copy; 2026 Garrett Ross Lloyd, rights retained where applicable.
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex flex-wrap gap-3 justify-content-md-end small">
+                        <a href="../index.html">Portfolio</a>
+                        <a href="../blog/index.html">Blog</a>
+                        <a href="../blog/polyglot-astro-os.html">Writeup</a>
+                        <a href="https://github.com/glloydNAT/polyglotAstroOS" target="_blank"
+                            rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>

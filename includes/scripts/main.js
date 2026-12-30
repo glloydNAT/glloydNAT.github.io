@@ -26,7 +26,8 @@
             owner: "glloydNAT",
             name: "polyglotAstroOS",
             url: "https://github.com/glloydNAT/polyglotAstroOS",
-            fallbackDescription: "Single-file PNG + HTML + ZIP polyglot (~2.64 MiB) that boots RISC-V 32-bit musl Linux in WebAssembly (TinyEMU) with a live zodiac clock framebuffer, BusyBox shell, and SHA-256 verified payloads.",
+            demoUrl: "polyglotAstroOS/index.html",
+            fallbackDescription: "Single-file PNG + HTML + ZIP polyglot (~2.65 MiB) that boots RISC-V 32-bit musl Linux in WebAssembly (TinyEMU) with a live zodiac clock framebuffer, BusyBox shell, and SHA-256 verified payloads.",
             tags: ["GitHub", "Pinned"]
         }
     ];
@@ -96,19 +97,31 @@
         bottom.className = "sw-repo-meta";
         bottom.dataset.repoMeta = repo.name;
 
+        const actions = document.createElement("div");
+        actions.className = "ms-auto d-flex align-items-center gap-3";
+
+        if (repo.demoUrl) {
+            const demoLink = document.createElement("a");
+            demoLink.href = repo.demoUrl;
+            demoLink.className = "fw-semibold text-decoration-none";
+            demoLink.textContent = "Live Demo \u2192";
+            actions.appendChild(demoLink);
+        }
+
         const viewLink = document.createElement("a");
         viewLink.href = repo.url;
         viewLink.target = "_blank";
         viewLink.rel = "noopener noreferrer";
-        viewLink.className = "ms-auto fw-semibold text-decoration-none";
+        viewLink.className = "fw-semibold text-decoration-none";
         viewLink.textContent = "View on GitHub \u2192";
-        bottom.appendChild(viewLink);
+        actions.appendChild(viewLink);
+        bottom.appendChild(actions);
 
         card.appendChild(top);
         card.appendChild(bottom);
         col.appendChild(card);
 
-        return { col, desc, bottom, viewLink };
+        return { col, desc, bottom, viewLink: actions };
     }
 
     function hydrateRepoMetadata(repo, elements) {
