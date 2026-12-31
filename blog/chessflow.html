@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>ChessFlow: Per-Ply Threat Heatmaps, Counterfactual Move Extraction, and Statistical Modeling — Garrett Ross Lloyd</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="Dissecting ChessFlow's shared spatial/temporal influence engine, in-place counterfactual move mutation, Stockfish WASM and local UCI bridge, streaming PGN extractor, and Python econometric pipeline.">
+
+    <!-- Open Graph / Facebook / LinkedIn -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://glloydnat.github.io/blog/chessflow.html">
+    <meta property="og:title"
+        content="ChessFlow: Per-Ply Threat Heatmaps, Counterfactual Move Extraction, and Statistical Modeling">
+    <meta property="og:description"
+        content="Dissecting ChessFlow's shared spatial/temporal influence engine, in-place counterfactual move mutation, Stockfish WASM and local UCI bridge, streaming PGN extractor, and Python econometric pipeline.">
+    <meta property="og:image" content="https://glloydnat.github.io/files/socialLogo.jpg">
+
+    <!-- X (Twitter) -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title"
+        content="ChessFlow: Per-Ply Threat Heatmaps, Counterfactual Move Extraction, and Statistical Modeling">
+    <meta name="twitter:description"
+        content="Dissecting ChessFlow's shared spatial/temporal influence engine, in-place counterfactual move mutation, Stockfish WASM and local UCI bridge, streaming PGN extractor, and Python econometric pipeline.">
+    <meta name="twitter:image" content="https://glloydnat.github.io/files/socialLogo.jpg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+
+    <link rel="stylesheet" href="../includes/scripts/bootstrap.min.css" />
+    <link rel="stylesheet" href="../includes/styles/style.css" />
+
+    <script src="../includes/scripts/bootstrap.bundle.min.js" defer></script>
+    <script src="../includes/scripts/main.js" defer></script>
+</head>
+
+<body>
+    <div class="sw-horizon-bar" aria-hidden="true"></div>
+
+    <nav class="navbar navbar-expand-lg sticky-top sw-navbar" id="navbar" aria-label="Primary navigation">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">Garrett <span>Lloyd</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#research">Research</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#repositories">Repositories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#skills">Skills</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#experience">Experience &amp; Publications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#cv">CV</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">Blog</a>
+                    </li>
+                    <li class="d-none d-lg-block nav-divider" aria-hidden="true"></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../DigitalMera/index.html" target="_blank"
+                            rel="noopener noreferrer">DigitalMera</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://github.com/glloydNAT" target="_blank"
+                            rel="noopener noreferrer">GitHub</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://orcid.org/0009-0009-0937-300X" target="_blank"
+                            rel="noopener noreferrer">ORCID</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#top" data-email-trigger>Email</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="sw-article-header" id="top">
+        <div class="container">
+            <a class="sw-article-back" href="index.html">&larr; Back to Blog</a>
+            <div class="d-block">
+                <div class="sw-eyebrow">Visualization &amp; Research Engineering</div>
+            </div>
+            <h1 class="sw-article-title">
+                ChessFlow: Per-Ply Threat Heatmaps, Counterfactual Move Extraction, and Statistical Modeling
+            </h1>
+            <div class="sw-blog-meta mb-3">
+                <span>By <strong>Garrett Ross Lloyd</strong></span>
+                <span aria-hidden="true">&middot;</span>
+                <time datetime="2026-12-17">December 17, 2026</time>
+                <span aria-hidden="true">&middot;</span>
+                <span>9 min read</span>
+                <span aria-hidden="true">&middot;</span>
+                <a href="https://github.com/glloydNAT/chessFlow" target="_blank"
+                    rel="noopener noreferrer">glloydNAT/chessFlow &nearr;</a>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="sw-pill sw-pill-sage">TypeScript</span>
+                <span class="sw-pill">React</span>
+                <span class="sw-pill">Stockfish WASM</span>
+                <span class="sw-pill">WebSockets</span>
+                <span class="sw-pill">Python</span>
+                <span class="sw-pill">Econometrics</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="sw-section">
+            <div class="container">
+                <div class="row g-5">
+                    <div class="col-lg-8 order-2 order-lg-1">
+                        <article class="sw-article-wrap sw-article-body">
+                            <p>
+                                Standard chess interfaces reduce a position to a single scalar evaluation bar and a
+                                handful of principal variation arrows. That tells you <em>which</em> move an engine
+                                prefers, not <em>how</em> cumulative piece pressure, contested squares, and unresolved
+                                tactical threats evolve across a game&mdash;or whether those geometric quantities
+                                systematically predict human move selection and opponent blunders.
+                                <strong>ChessFlow</strong>
+                                (<a href="https://github.com/glloydNAT/chessFlow" target="_blank"
+                                    rel="noopener noreferrer"><code>glloydNAT/chessFlow</code></a>)
+                                approaches chess analysis as a unified visualization and research pipeline: an
+                                interactive React&nbsp;19 board rendering per-ply spatial and temporal threat heatmaps,
+                                a dual-backend UCI engine layer (Stockfish&nbsp;17.1 Lite WASM plus an optional local
+                                WebSocket bridge), a streaming headless PGN dataset extractor, and a Python statistical
+                                modeling package built around conditional logit, clustered-SE regressions, and
+                                out-of-fold calibration.
+                            </p>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="chessflow-net-balance.jpg"
+                                    alt="ChessFlow middlegame view showing flipped board, Net Balance heatmap, control sparkline, and Stockfish WASM analysis"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    <em>Donald Byrne vs Robert James Fischer</em> (Ply&nbsp;25/82 after
+                                    <code>13. bxc3</code>) with the board flipped, <strong>Net Balance</strong> layer
+                                    active (<code>W Ctrl: 61</code>, <code>B Ctrl: 57</code>, <code>Net: +4</code>,
+                                    <code>Tension: 13</code>), and Stockfish&nbsp;17.1 Lite WASM reporting
+                                    <code>-1.70</code> for <code>13... Nxe4</code>.
+                                </figcaption>
+                            </figure>
+
+                            <p>
+                                Rather than maintaining separate board logic for the browser UI and offline data
+                                pipelines, ChessFlow shares a single pure-TypeScript core
+                                (<code>src/core/heatmap.ts</code> and <code>src/core/threatFeatures.ts</code>) across
+                                both React rendering and Node batch extraction. This writeup dissects each layer of the
+                                stack: the spatial and temporal influence engine, in-place counterfactual feature
+                                mutation, the interactive UI and UCI bridge, sharded headless PGN extraction, and the
+                                Python econometric suite.
+                            </p>
+
+                            <h2 id="influence-engine">1. Shared Threat and Control Engine (<code>src/core/heatmap.ts</code>)</h2>
+                            <p>
+                                Everything in ChessFlow&mdash;canvas heatmap coloring, hover ray inspection, timeline
+                                sparklines, and CSV/JSONL research features&mdash;derives from one deterministic board
+                                traversal function, <code>walkBoardInfluence()</code>.
+                            </p>
+
+                            <h3 id="spatial-traversal">1.1 Spatial Influence, Weighting, and X-Ray Batteries</h3>
+                            <p>
+                                <code>parseFenBoard()</code> converts the piece-placement field of a FEN string into a
+                                flat 64-square array ordered from <code>a8</code> (index&nbsp;0) to <code>h1</code>
+                                (index&nbsp;63). <code>walkBoardInfluence()</code> iterates over every occupied square
+                                and invokes a caller-supplied visitor for each attacked, defended, or controlled target
+                                square:
+                            </p>
+                            <ul>
+                                <li>
+                                    <strong>Weighting Modes:</strong> Under <code>count</code> weighting every piece
+                                    contributes <code>+1</code>. Under <code>value</code> weighting contributions use
+                                    <code>PIECE_WEIGHTS</code> (<code>p: 1</code>, <code>n: 3</code>, <code>b: 3</code>,
+                                    <code>r: 5</code>, <code>q: 9</code>, <code>k: 1</code>).
+                                </li>
+                                <li>
+                                    <strong>X-Ray Batteries:</strong> When <code>includeXray</code> is enabled, sliding
+                                    pieces (bishops, rooks, queens) continue past a friendly occupant whenever
+                                    <code>canSupportRay()</code> confirms it can travel along the same diagonal or
+                                    orthogonal vector (for example, doubled rooks on a file or a queen behind a bishop).
+                                    X-rayed contributions carry <code>isXray = true</code> so the Square Inspector can
+                                    distinguish direct influence from battery support.
+                                </li>
+                                <li>
+                                    <strong>Per-Square Aggregates:</strong> In <code>computeSpatialHeatmap()</code>,
+                                    each square tracks <code>whiteScore</code>, <code>blackScore</code>,
+                                    <code>net = whiteScore &minus; blackScore</code>, and
+                                    <code>tension = min(whiteScore, blackScore)</code>. Because <code>tension</code> is
+                                    the minimum of both sides' influence, it drops to zero whenever only one side eyes a
+                                    square and peaks on heavily contested focal points.
+                                </li>
+                            </ul>
+
+                            <h3 id="temporal-decay">1.2 Temporal Exponential Decay</h3>
+                            <p>
+                                Single-ply snapshots miss positional persistence&mdash;a knight or bishop dominating
+                                <code>d5</code> for twenty consecutive moves leaves a very different footprint than a
+                                fleeting tactical check. <code>computeGameHeatmaps()</code> maintains running
+                                <code>Float64Array(64)</code> accumulators for both sides across the ply sequence,
+                                clamping the configurable decay factor <code>&lambda; &isin; [0.1, 1.0]</code>:
+                            </p>
+                            <p class="ms-3">
+                                <code>running[s]<sub>t</sub> = running[s]<sub>t&minus;1</sub> &times; &lambda; + spatial[s]<sub>t</sub></code>
+                            </p>
+                            <p>
+                                Setting <code>&lambda; = 1.0</code> produces an unweighted cumulative integral over
+                                plies <code>0..N</code>, while smaller values bias the heatmap toward recent pressure
+                                without discarding prior territorial control.
+                            </p>
+
+                            <h2 id="feature-extraction">2. Feature Engineering and Fast Counterfactual Mutation</h2>
+                            <p>
+                                To move from visual inspection to statistical inference,
+                                <code>src/core/threatFeatures.ts</code> computes two complementary sets of metrics:
+                                static board-state descriptors and legal-move counterfactual deltas.
+                            </p>
+
+                            <h3 id="board-state-metrics">2.1 Board-Level Threat State</h3>
+                            <p>
+                                <code>extractBoardThreatState()</code> summarizes each ply into structured fields
+                                covering spatial concentration, tactical vulnerability, and phase classification:
+                            </p>
+                            <ul>
+                                <li>
+                                    <strong>Shannon Control Entropy:</strong> Computes base-2 entropy across each
+                                    side's 64 square scores (<code>whiteControlEntropy</code>,
+                                    <code>blackControlEntropy</code>) to separate diffuse territorial control from
+                                    concentrated attacks.
+                                </li>
+                                <li>
+                                    <strong>Center and King-Zone Pressure:</strong> Tracks net control and tension on
+                                    the central four squares (<code>d4</code>, <code>e4</code>, <code>d5</code>,
+                                    <code>e5</code>) and extended 16-square center (<code>c3..f6</code>), plus signed
+                                    pressure inside each king's 3&times;3 neighborhood (<code>pressureOnWhiteKing</code>,
+                                    <code>pressureOnBlackKing</code>).
+                                </li>
+                                <li>
+                                    <strong>Hanging Pieces &amp; Unresolved Threats:</strong> A piece is flagged by
+                                    <code>isPieceHanging()</code> if enemy attackers outnumber friendly defenders
+                                    <em>or</em> if its lowest-value attacker is strictly cheaper than the target piece
+                                    (using <code>THREAT_PIECE_VALUES</code>, with kings mapped to <code>99</code> when
+                                    attacking defended pieces so king-defense checks do not falsely mark pieces as
+                                    hanging). <code>countUnresolvedThreats()</code> counts how many of the mover's
+                                    hanging pieces before a move remain on the board and hanging immediately afterward.
+                                </li>
+                                <li>
+                                    <strong>Game Phase:</strong> <code>classifyPhase()</code> assigns
+                                    <code>endgame</code> when non-pawn material &le;&nbsp;24, <code>opening</code> when
+                                    ply&nbsp;&le;&nbsp;16 and non-pawn material&nbsp;&ge;&nbsp;52, and
+                                    <code>middlegame</code> otherwise.
+                                </li>
+                            </ul>
+
+                            <h3 id="inplace-mutation">2.2 In-Place Board Mutation for Legal-Move Choice Sets</h3>
+                            <p>
+                                To test whether players systematically pick moves that create more threats than
+                                available alternatives, ChessFlow must evaluate <em>every legal move</em> at a ply.
+                                Calling <code>chess.move()</code> and serializing a fresh FEN string for ~35 legal moves
+                                per ply across thousands of games creates heavy string and GC overhead.
+                            </p>
+                            <p>
+                                <code>evaluateLegalMoveThreats()</code> eliminates that bottleneck by mutating the
+                                parsed 64-square board array in place&mdash;explicitly handling promotions, en passant
+                                captures (flag <code>e</code>), and kingside/queenside castling rook moves (flags
+                                <code>k</code>/<code>q</code>)&mdash;evaluating the resulting position against reusable
+                                typed-array scratch buffers (<code>FastThreatScratch</code>: two
+                                <code>Float64Array(64)</code> score buffers and three <code>Uint8Array(64)</code> count
+                                and minimum-attacker buffers), and restoring the affected squares immediately afterward.
+                                For each legal move it records <code>threatCreated</code>
+                                (<code>attackValueDelta + hangingValueDelta</code>), <code>tensionDelta</code>,
+                                <code>kingZoneDelta</code>, <code>centerControlDelta</code>, and
+                                <code>netControlDelta</code>, then computes tie-adjusted percentile ranks
+                                (<code>chosenThreatPctRank</code>, <code>chosenTensionPctRank</code>,
+                                <code>chosenKingZonePctRank</code>) for the move actually played.
+                            </p>
+
+                            <h2 id="ui-and-engine">3. Interactive UI and Dual-Backend UCI Engine Architecture</h2>
+                            <p>
+                                The frontend pairs React&nbsp;19, Vite, and <code>chess.js</code> with four heatmap
+                                layer views (<strong>Net Balance</strong>, <strong>White</strong>,
+                                <strong>Black</strong>, and <strong>Tension</strong>), numeric square badges, an
+                                optional blue/orange colorblind-safe palette, and a clickable
+                                <strong>Per-Ply Control &amp; Tension</strong> sparkline. Hovering any square (or
+                                right-clicking to pin it) draws directional rays for every <code>attack</code>,
+                                <code>defend</code>, and <code>control</code> contributor.
+                            </p>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="chessflow-tension.jpg"
+                                    alt="ChessFlow middlegame position switched to the Tension layer highlighting 13 contested squares"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    Switching the exact same position (Ply&nbsp;25/82) to the <strong>Tension</strong>
+                                    layer isolates all <code>13</code> contested squares on an amber scale, swapping
+                                    numeric badges to <code>White/Black</code> attacker counts (e.g., <code>3/1</code>
+                                    on <code>d4</code>, <code>1/3</code> on <code>d5</code>).
+                                </figcaption>
+                            </figure>
+
+                            <p>
+                                Users can load single- or multi-game <code>.pgn</code> files, play moves from any
+                                historical ply to branch live what-if variations without losing the original line, and
+                                export per-ply threat metrics directly from the browser via
+                                <code>buildGameThreatCsv()</code>.
+                            </p>
+                            <p>
+                                Engine integration supports two interchangeable backends behind the same UCI parser
+                                (<code>src/core/uciParser.ts</code>):
+                            </p>
+                            <ul>
+                                <li>
+                                    <strong>Stockfish&nbsp;17.1 Lite WASM (Default):</strong> On <code>dev</code> and
+                                    <code>build</code>, <code>vite.config.ts</code> automatically copies the runtime
+                                    WASM assets from <code>node_modules/stockfish/src/</code> into
+                                    <code>public/stockfish/</code> (gitignored) so the browser runs Stockfish in a Web
+                                    Worker with zero local setup for both <strong>Analyze</strong> mode (MultiPV + eval
+                                    bar + best-move arrow) and <strong>Play as White / Black</strong>.
+                                </li>
+                                <li>
+                                    <strong>Local WebSocket-to-UCI Bridge (<code>bridge/server.ts</code>):</strong> A
+                                    compact 126-line Node server listening on <code>ws://127.0.0.1:8765</code> (override
+                                    via <code>CHESSFLOW_BRIDGE_HOST</code> / <code>CHESSFLOW_BRIDGE_PORT</code>). It
+                                    accepts <code>launch</code>, <code>uci</code>, and <code>quit</code> JSON messages,
+                                    spawns any native UCI binary (such as native Stockfish or Leela Chess Zero) via
+                                    <code>child_process.spawn</code>, streams stdout lines back to the browser, and
+                                    terminates the child process cleanly on socket close.
+                                </li>
+                            </ul>
+
+                            <h2 id="headless-extractor">4. Headless Streaming PGN Extractor (<code>headless/</code>)</h2>
+                            <p>
+                                To analyze large PGN archives without exhausting browser or Node memory,
+                                <code>headless/pgnStream.ts</code> exposes an async generator,
+                                <code>streamPgnGames()</code>, that reads <code>.pgn</code> files line by line with
+                                <code>readline</code>. It tracks brace-comment state (<code>{...}</code>) so header-like
+                                text inside annotations never prematurely splits a game block, and extracts Lichess-style
+                                <code>[%clk H:MM:SS]</code> / <code>[%clk MM:SS]</code> timestamps, Elo headers, and
+                                normalized <code>result_score_white</code> values (<code>1.0</code>, <code>0.5</code>,
+                                <code>0.0</code>).
+                            </p>
+                            <p>
+                                <code>headless/HeadlessUciEngine.ts</code> wraps either a native UCI binary or the
+                                bundled <code>stockfish-17.1-lite-single-03e3232.js</code> worker inside Node, draining
+                                <code>stderr</code> so long runs never stall on full pipe buffers and supporting
+                                <code>Threads</code>, <code>Hash</code>, and per-eval timeouts. In
+                                <code>headless/extract.ts</code>, multi-core extraction fans out across worker
+                                processes using <code>--workers</code>, <code>--shard-index</code>, and
+                                <code>--shard-total</code> flags, writing tidy tabular outputs in <code>jsonl</code>,
+                                <code>csv</code>, or both:
+                            </p>
+
+                            <div class="sw-article-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table sw-article-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Output Table</th>
+                                                <th>Granularity</th>
+                                                <th>Key Columns</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><code>games.{jsonl,csv}</code></td>
+                                                <td>One row per game</td>
+                                                <td><code>white_elo</code>, <code>black_elo</code>,
+                                                    <code>time_control</code>, <code>eco</code>,
+                                                    <code>result_score_white</code>, <code>total_plies</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code>plies.{jsonl,csv}</code></td>
+                                                <td>One row per half-move</td>
+                                                <td>Clock seconds, <code>eval_before_white_cp</code>, <code>cpl</code>,
+                                                    <code>next_ply_cpl</code>, spatial/temporal control, hanging values,
+                                                    king-zone pressure, unresolved threats, counterfactual percentile
+                                                    ranks</td>
+                                            </tr>
+                                            <tr>
+                                                <td><code>candidates.{jsonl,csv}</code></td>
+                                                <td>Every legal move per ply (<code>--emit-candidates</code>)</td>
+                                                <td>Threat/control/tension/king-zone deltas, <code>is_chosen</code>,
+                                                    <code>engine_mover_cp</code>, <code>engine_rank</code></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <h2 id="statistical-modeling">5. Python Statistical Analysis (<code>analysis/</code>)</h2>
+                            <p>
+                                Downstream of extraction, the installable Python package
+                                (<code>chessflow-analyze --data-dir ./out --report-dir ./reports</code>) executes three
+                                complementary econometric models and generates <code>reports/report.md</code>, CSV
+                                coefficient tables, and four diagnostic plots (<code>threat_percentiles_by_phase.png</code>,
+                                <code>choice_odds_ratios.png</code>, <code>blunder_rate_by_tension.png</code>, and
+                                <code>outcome_calibration.png</code>).
+                            </p>
+
+                            <h3 id="choice-model">5.1 Counterfactual Move Selection (<code>choice_model.py</code>)</h3>
+                            <p>
+                                First, <code>summarize_choice_percentiles()</code> runs one-sample t-tests comparing
+                                mean <code>chosen_threat_pct_rank</code>, <code>chosen_tension_pct_rank</code>, and
+                                <code>chosen_king_zone_pct_rank</code> against the <code>0.50</code> random-move
+                                baseline, breaking averages down by game phase. Second,
+                                <code>fit_conditional_logit()</code> fits a McFadden fixed-effects
+                                <code>ConditionalLogit</code> (<code>statsmodels</code>) strictly within each
+                                <code>(game_id, ply)</code> choice set&mdash;filtering out single-move forced replies
+                                and retaining only sets with exactly one chosen move&mdash;to estimate whether threat
+                                creation and tension shifts increase choice odds even after controlling for engine
+                                evaluation.
+                            </p>
+
+                            <h3 id="blunder-model">5.2 Opponent Error and Blunder Induction (<code>blunder_model.py</code>)</h3>
+                            <p>
+                                To test whether high-threat or high-tension moves provoke errors on the opponent's very
+                                next reply, <code>fit_blunder_models()</code> fits both a continuous OLS model on
+                                <code>log1p(next_ply_cpl)</code> and a Binomial GLM on
+                                <code>next_ply_is_blunder</code> (<code>next_ply_cpl &ge; 150</code>). Both models
+                                standardize predictors (<code>threat_created_z</code>,
+                                <code>unresolved_threats_z</code>, <code>board_tension_z</code>,
+                                <code>king_pressure_z</code>, <code>abs_eval_z</code> clipped to
+                                <code>[0, 1500]</code>&nbsp;cp, <code>opp_elo_z</code>, and <code>opp_clock_z</code>),
+                                include phase fixed effects, and cluster standard errors by <code>game_id</code>
+                                (falling back to <code>HC3</code> when only one game is present).
+                            </p>
+
+                            <h3 id="outcome-model">5.3 Out-of-Fold Win-Probability Calibration (<code>outcome_model.py</code>)</h3>
+                            <p>
+                                Finally, <code>evaluate_outcome_calibration()</code> tests whether geometric board
+                                features improve outcome prediction beyond the raw engine score. Restricting to
+                                decisive games (<code>1-0</code> and <code>0-1</code>), it uses
+                                <code>StratifiedGroupKFold</code> grouped by <code>game_id</code> so plies from the
+                                same game never leak across train and validation folds. Two
+                                <code>StandardScaler &rarr; LogisticRegression</code> pipelines are compared out of
+                                fold on ROC-AUC, log-loss, and Brier score: a baseline using only
+                                <code>eval_clipped_cp</code> (<code>[&minus;1500, 1500]</code>), and an augmented model
+                                adding <code>net_control_white</code>, <code>board_tension</code>,
+                                <code>mean_cum_net_control</code>, and White-oriented
+                                <code>net_king_pressure_white</code>.
+                            </p>
+
+                            <h2 id="takeaways">6. Engineering Takeaways</h2>
+                            <ol>
+                                <li>
+                                    <strong>One Core, Two Execution Environments:</strong> Sharing
+                                    <code>src/core/heatmap.ts</code> and <code>src/core/threatFeatures.ts</code> verbatim
+                                    between the React frontend and the headless Node extractor guarantees that what you
+                                    inspect visually on the board is mathematically identical to the features entering
+                                    your regression tables.
+                                </li>
+                                <li>
+                                    <strong>Eliminate Allocation in Inner Counterfactual Loops:</strong> Replacing
+                                    per-move FEN generation with in-place 64-square board mutation and reusable
+                                    <code>Float64Array</code>/<code>Uint8Array</code> scratch buffers keeps exhaustive
+                                    legal-move feature evaluation fast without abandoning readability.
+                                </li>
+                                <li>
+                                    <strong>Decouple Engine Transport from Analysis Logic:</strong> Keeping the browser
+                                    WASM worker and the 126-line local WebSocket-to-UCI bridge behind a single UCI line
+                                    parser lets casual users explore immediately with zero installs while giving
+                                    researchers full multi-core native Stockfish throughput.
+                                </li>
+                                <li>
+                                    <strong>Respect Game-Level Dependence in Chess Econometrics:</strong> Clustering
+                                    standard errors by <code>game_id</code> and splitting calibration folds with
+                                    <code>StratifiedGroupKFold</code> avoids inflating statistical significance across
+                                    autocorrelated plies drawn from the same game.
+                                </li>
+                            </ol>
+
+                            <hr class="my-5" style="border-color: var(--sw-border-strong);" />
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <a class="btn-sw-outline" href="index.html">&larr; All Blog Posts</a>
+                                <a class="btn-sw-primary" href="https://github.com/glloydNAT/chessFlow"
+                                    target="_blank" rel="noopener noreferrer">
+                                    View Repository on GitHub &rarr;
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+
+                    <aside class="col-lg-4 order-1 order-lg-2">
+                        <div class="sticky-lg-top" style="top: 5.5rem;">
+                            <nav class="sw-article-toc" aria-label="Table of contents">
+                                <div class="sw-article-toc-title">On This Page</div>
+                                <ol>
+                                    <li><a href="#influence-engine">Shared Threat &amp; Control Engine</a></li>
+                                    <li><a href="#feature-extraction">Feature Engineering &amp; Mutation</a></li>
+                                    <li><a href="#ui-and-engine">UI &amp; Dual-Backend UCI Engine</a></li>
+                                    <li><a href="#headless-extractor">Headless Streaming PGN Extractor</a></li>
+                                    <li><a href="#statistical-modeling">Python Statistical Analysis</a></li>
+                                    <li><a href="#takeaways">Engineering Takeaways</a></li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="sw-footer">
+        <div class="container">
+            <div class="row gy-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="fw-semibold font-serif fs-5">Garrett Ross Lloyd</div>
+                    <div class="sw-footer-muted">
+                        &copy; 2026 Garrett Ross Lloyd, rights retained where applicable.
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="d-flex flex-wrap justify-content-md-end gap-3">
+                        <a href="../index.html">Home</a>
+                        <a href="index.html">Blog</a>
+                        <a href="#top" data-email-trigger>Email</a>
+                        <a href="https://github.com/glloydNAT" target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <a href="https://orcid.org/0009-0009-0937-300X" target="_blank"
+                            rel="noopener noreferrer">ORCID</a>
+                        <a href="../DigitalMera/index.html" target="_blank" rel="noopener noreferrer">DigitalMera</a>
+                        <a href="../files/GarrettLloyd_CV_12.14.26.pdf" target="_blank"
+                            rel="noopener noreferrer">CV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>
