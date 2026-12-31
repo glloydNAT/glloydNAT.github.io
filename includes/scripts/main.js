@@ -29,6 +29,13 @@
             demoUrl: "polyglotAstroOS/index.html",
             fallbackDescription: "Single-file PNG + HTML + ZIP polyglot (~2.65 MiB) that boots RISC-V 32-bit musl Linux in WebAssembly (TinyEMU) with a live zodiac clock framebuffer, BusyBox shell, and SHA-256 verified payloads.",
             tags: ["GitHub", "Pinned"]
+        },
+        {
+            owner: "glloydNAT",
+            name: "kestrel",
+            url: "https://github.com/glloydNAT/kestrel",
+            fallbackDescription: "Dual-mode portable development VM pairing unkernel (aarch64 Linux 7.x on WebAssembly) with a Pure Rust launcher, CDP-supervised Chromium, binary /9p RPC, Wisp v1 relay, and an ~8.32 MiB PNG + HTML + ZIP polyglot.",
+            tags: ["GitHub", "Pinned"]
         }
     ];
 

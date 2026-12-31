@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Kestrel: Technical Architecture of a Dual-Mode Portable Development VM — Garrett Ross Lloyd</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="Dissecting Kestrel's Pure Rust launcher, CDP-supervised Chromium runtime, binary /9p WebSocket filesystem bridge, Wisp v1 relay, unkernel WebAssembly VM, and 8.32 MiB PNG+HTML+ZIP polyglot.">
+
+    <!-- Open Graph / Facebook / LinkedIn -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://glloydnat.github.io/blog/kestrel.html">
+    <meta property="og:title"
+        content="Kestrel: Technical Architecture of a Dual-Mode Portable Development VM">
+    <meta property="og:description"
+        content="Dissecting Kestrel's Pure Rust launcher, CDP-supervised Chromium runtime, binary /9p WebSocket filesystem bridge, Wisp v1 relay, unkernel WebAssembly VM, and 8.32 MiB PNG+HTML+ZIP polyglot.">
+    <meta property="og:image" content="https://glloydnat.github.io/files/socialLogo.jpg">
+
+    <!-- X (Twitter) -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title"
+        content="Kestrel: Technical Architecture of a Dual-Mode Portable Development VM">
+    <meta name="twitter:description"
+        content="Dissecting Kestrel's Pure Rust launcher, CDP-supervised Chromium runtime, binary /9p WebSocket filesystem bridge, Wisp v1 relay, unkernel WebAssembly VM, and 8.32 MiB PNG+HTML+ZIP polyglot.">
+    <meta name="twitter:image" content="https://glloydnat.github.io/files/socialLogo.jpg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+
+    <link rel="stylesheet" href="../includes/scripts/bootstrap.min.css" />
+    <link rel="stylesheet" href="../includes/styles/style.css" />
+
+    <script src="../includes/scripts/bootstrap.bundle.min.js" defer></script>
+    <script src="../includes/scripts/main.js" defer></script>
+</head>
+
+<body>
+    <div class="sw-horizon-bar" aria-hidden="true"></div>
+
+    <nav class="navbar navbar-expand-lg sticky-top sw-navbar" id="navbar" aria-label="Primary navigation">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">Garrett <span>Lloyd</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#research">Research</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#repositories">Repositories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#skills">Skills</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#experience">Experience &amp; Publications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#cv">CV</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">Blog</a>
+                    </li>
+                    <li class="d-none d-lg-block nav-divider" aria-hidden="true"></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../DigitalMera/index.html" target="_blank"
+                            rel="noopener noreferrer">DigitalMera</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://github.com/glloydNAT" target="_blank"
+                            rel="noopener noreferrer">GitHub</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://orcid.org/0009-0009-0937-300X" target="_blank"
+                            rel="noopener noreferrer">ORCID</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#top" data-email-trigger>Email</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="sw-article-header" id="top">
+        <div class="container">
+            <a class="sw-article-back" href="index.html">&larr; Back to Blog</a>
+            <div class="d-block">
+                <div class="sw-eyebrow">Systems &amp; WebAssembly</div>
+            </div>
+            <h1 class="sw-article-title">
+                Kestrel: Technical Architecture of a Dual-Mode Portable Development VM
+            </h1>
+            <div class="sw-blog-meta mb-3">
+                <span>By <strong>Garrett Ross Lloyd</strong></span>
+                <span aria-hidden="true">&middot;</span>
+                <time datetime="2026-12-31">December 31, 2026</time>
+                <span aria-hidden="true">&middot;</span>
+                <span>10 min read</span>
+                <span aria-hidden="true">&middot;</span>
+                <a href="https://github.com/glloydNAT/kestrel" target="_blank"
+                    rel="noopener noreferrer">glloydNAT/kestrel &nearr;</a>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="sw-pill sw-pill-sage">Rust</span>
+                <span class="sw-pill">WebAssembly</span>
+                <span class="sw-pill">ARM64</span>
+                <span class="sw-pill">Linux</span>
+                <span class="sw-pill">Polyglot</span>
+                <span class="sw-pill">CDP</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="sw-section">
+            <div class="container">
+                <div class="row g-5">
+                    <div class="col-lg-8 order-2 order-lg-1">
+                        <article class="sw-article-wrap sw-article-body">
+                            <p>
+                                Single-file polyglot operating systems such as
+                                <a href="polyglot-astro-os.html">polyglotAstroOS</a> prove that a bootable Linux kernel
+                                and interactive application can live inside a few megabytes of PNG bytes—at the cost of
+                                strict ephemerality, no host filesystem mount, and no outbound networking.
+                                <strong>Kestrel</strong>
+                                (<a href="https://github.com/glloydNAT/kestrel" target="_blank"
+                                    rel="noopener noreferrer"><code>glloydNAT/kestrel</code></a>)
+                                asks what happens when you take that browser-hosted WebAssembly kernel model and give it
+                                a native companion without abandoning single-file portability. Kestrel pairs
+                                <a href="https://github.com/pithings/unkernel" target="_blank"
+                                    rel="noopener noreferrer"><code>unkernel</code></a>
+                                (an <code>aarch64</code> Linux 7.x virtual machine compiled to WebAssembly) with a Pure
+                                Rust native launcher (<code>kestrel</code>) that supervises a pinned Chromium runtime
+                                over the Chrome DevTools Protocol (CDP), exposes the host filesystem over a confined
+                                binary WebSocket RPC bridge (<code>/9p</code>), and optionally packs the standalone web
+                                stub into an ~8.32&nbsp;MiB PNG&nbsp;+&nbsp;HTML&nbsp;+&nbsp;ZIP polyglot
+                                (<code>kestrel.png</code>).
+                            </p>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="kestrel.png"
+                                    alt="Kestrel 1200 by 896 cover image for the dual-mode portable development VM polyglot artifact"
+                                    class="figure-img img-fluid rounded border shadow-sm" width="600" height="448">
+                                <figcaption class="figure-caption mt-2">
+                                    <code>kestrel.png</code> — the 1200&times;896 (~8.32&nbsp;MiB / 8,728,727&nbsp;bytes)
+                                    PNG&nbsp;+&nbsp;HTML&nbsp;+&nbsp;ZIP polyglot artifact
+                                    (<code>sha256: 3b35d7285018eef1&hellip;</code>).
+                                </figcaption>
+                            </figure>
+
+                            <p>
+                                Rather than maintaining separate codebases for desktop, hosted web, and air-gapped
+                                offline usage, Kestrel compiles a single TypeScript + Vite frontend
+                                (<code>kestrel-web</code>) that adapts its storage, networking, and authentication
+                                backends at runtime. This writeup dissects Kestrel's runtime mode architecture, Pure
+                                Rust launcher and CDP supervisor, WebAssembly worker and frontend stack, polyglot
+                                packer, and security boundaries—before comparing its design trade-offs directly against
+                                polyglotAstroOS.
+                            </p>
+
+                            <h2 id="runtime-modes">1. Dual-Mode Architecture and Runtime Detection</h2>
+                            <p>
+                                Browser-based development environments hit a sharp divide between what a local origin
+                                supervised by a native helper can provide and what a static page—or a renamed
+                                <code>.html</code> file opened from disk—can access. Kestrel treats that divide as a
+                                first-class runtime contract in <code>web/src/mode.ts</code> rather than scattering
+                                environment checks across UI components.
+                            </p>
+
+                            <h3 id="mode-detection">1.1 Three Execution Modes</h3>
+                            <p>
+                                On startup, <code>detectRuntimeMode()</code> inspects <code>window.location</code>
+                                and, when running on <code>localhost</code>, <code>127.0.0.1</code>, or
+                                <code>[::1]</code>, probes <code>GET /api/status</code> with
+                                <code>cache: "no-store"</code> to distinguish a live Rust launcher from a static Vite
+                                dev server:
+                            </p>
+
+                            <div class="sw-article-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table sw-article-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Mode</th>
+                                                <th>Runtime Host</th>
+                                                <th>Workspace Storage</th>
+                                                <th>Networking</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Maximal Mode</strong></td>
+                                                <td>Pure Rust launcher (<code>axum</code>, <code>tokio-tungstenite</code>,
+                                                    <code>ring</code>, <code>keyring</code>) + pinned Chromium
+                                                    <code>159.0.8154.112</code></td>
+                                                <td>Live host <code>/work</code> over <code>/9p</code> binary WS RPC +
+                                                    persistent <code>kwdata</code> diagnostics</td>
+                                                <td><code>c2w-net</code> sidecar (auto-detected) or built-in Wisp v1 +
+                                                    DoH, <code>/forward</code> (<code>127.0.0.1</code>),
+                                                    <code>hostLoopback</code> (<code>10.0.2.2</code>)</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Portable Web Mode</strong></td>
+                                                <td>Static <code>https://</code> bundle in any JSPI-capable browser
+                                                    (Chrome/Edge 137+, Firefox 153+, Safari 27+)</td>
+                                                <td><code>MemoryFs</code> &harr; CodeMirror 6 + <code>nano</code>,
+                                                    <code>.tar.gz</code> export/import, IndexedDB snapshots</td>
+                                                <td>Hosted Wisp / Tailscale / Offline</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong><code>file://</code> Polyglot</strong></td>
+                                                <td>Offline <code>kestrel.png</code> (PNG + <code>tEXt</code> + shifted
+                                                    trailing ZIP)</td>
+                                                <td>Single-CPU ephemeral session, <code>.tar.gz</code> export</td>
+                                                <td>Offline</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <h3 id="coop-coep">1.2 Cross-Origin Isolation and Host Headers</h3>
+                            <p>
+                                Multi-CPU execution and OPFS-backed worker storage inside <code>unkernel</code> require
+                                <code>self.crossOriginIsolated === true</code> so the browser exposes
+                                <code>SharedArrayBuffer</code>. In Maximal Mode,
+                                <code>launcher/src/server/headers.rs</code> injects all three isolation headers via an
+                                <code>axum</code> middleware layer on every HTTP response:
+                            </p>
+                            <ul>
+                                <li><code>cross-origin-opener-policy: same-origin</code></li>
+                                <li><code>cross-origin-embedder-policy: require-corp</code></li>
+                                <li><code>cross-origin-resource-policy: same-origin</code></li>
+                            </ul>
+                            <p>
+                                When running on <code>file://</code> (or when <code>origin === "null"</code>),
+                                <code>detectRuntimeMode()</code> explicitly marks <code>crossOriginIsolated</code>,
+                                <code>opfsAvailable</code>, and <code>oauthAvailable</code> as <code>false</code>,
+                                gracefully disabling features that require a secure context instead of crashing on
+                                <code>SecurityError</code> exceptions.
+                            </p>
+
+                            <h2 id="rust-launcher">2. Pure Rust Launcher and CDP Supervision (<code>launcher/</code>)</h2>
+                            <p>
+                                Rather than wrapping Chromium inside Electron or a Tauri WebView—both of which ship
+                                heavy runtime glue or diverge across OS WebView engines—Kestrel's native host
+                                (<code>kestrel-launcher</code>) is a standalone Rust binary built with
+                                <code>strip = true</code>, <code>lto = true</code>, and <code>codegen-units = 1</code>
+                                in release profile. It orchestrates four subsystems: pinned Chromium supervision,
+                                <code>/9p</code> filesystem RPC, outbound networking, and local OAuth 2.0 PKCE.
+                            </p>
+
+                            <h3 id="cdp-supervision">2.1 Pinned Chromium Lifecycle and DNS-Rebinding-Safe CDP</h3>
+                            <p>
+                                Because <code>unkernel</code> depends on recent WebAssembly capabilities such as JSPI,
+                                Kestrel pins Chrome for Testing (<code>159.0.8154.112</code>) under
+                                <code>runtime/chromium/</code> and launches it with <code>--disable-infobars</code>.
+                                Instead of guessing a fixed debugging port,
+                                <code>launcher/src/chromium/cdp.rs</code> polls
+                                <code>&lt;profile_dir&gt;/DevToolsActivePort</code> at 50&nbsp;ms intervals via
+                                <code>wait_for_active_port()</code>, parsing both the ephemeral loopback port and the
+                                browser WebSocket UUID path.
+                            </p>
+                            <p>
+                                When opening the CDP WebSocket with <code>tokio-tungstenite</code>,
+                                <code>await_target_closed()</code> explicitly sets the HTTP
+                                <code>Host: 127.0.0.1:&lt;port&gt;</code> header to satisfy Chromium's DNS-rebinding
+                                protection. It discovers the Kestrel page target via
+                                <code>Target.getTargets</code>, attaches with <code>Target.attachToTarget</code>, and
+                                blocks until <code>Inspector.detached</code> arrives with
+                                <code>reason: "target_closed"</code> so closing the browser window cleanly tears down
+                                the Rust launcher and any spawned sidecar processes.
+                            </p>
+
+                            <h3 id="ninep-rpc">2.2 Confined Binary <code>/9p</code> WebSocket Filesystem RPC</h3>
+                            <p>
+                                In Maximal Mode, the guest VM mounts the host project directory at <code>/work</code>
+                                over a WebSocket endpoint handled by <code>launcher/src/bridge/ninep_rpc.rs</code>.
+                                To avoid base64 inflation when transferring large binary files, frames use a compact
+                                length-prefixed binary layout:
+                                <code>[4-byte LE headerLen][UTF-8 JSON][raw payload]</code>, encoded and decoded by
+                                <code>encode_frame()</code> and <code>decode_frame()</code>.
+                            </p>
+                            <p>
+                                Every guest-supplied path passes through <code>resolve_confined()</code> before
+                                touching host disk:
+                            </p>
+                            <ul>
+                                <li>
+                                    <strong>Traversal Rejection:</strong> Path components matching
+                                    <code>ParentDir</code> (<code>..</code>), <code>RootDir</code>, or Windows
+                                    <code>Prefix</code> are immediately rejected with <code>ERRNO_EACCES</code> (13).
+                                </li>
+                                <li>
+                                    <strong>Symlink Escape Prevention:</strong> Existing targets are canonicalized and
+                                    verified with <code>resolved.starts_with(&amp;canonical_root)</code>. For
+                                    not-yet-created files or directories (<code>open</code> with create or
+                                    <code>mkdir</code>), the resolver walks upward to the deepest existing ancestor,
+                                    canonicalizes it, checks containment inside <code>canonical_root</code>, and
+                                    re-attaches the remaining relative tail.
+                                </li>
+                                <li>
+                                    <strong>Change Propagation:</strong> Writes emit structured
+                                    <code>DirtyEvent</code> notifications over an unbounded Tokio channel alongside
+                                    <code>notify</code> host filesystem watching so the guest and CodeMirror editor
+                                    stay synchronized.
+                                </li>
+                            </ul>
+
+                            <h3 id="networking-wisp">2.3 Networking: <code>c2w-net</code> Sidecar and Built-In Wisp v1 Relay</h3>
+                            <p>
+                                Guest networking in <code>launcher/src/bridge/net_sidecar.rs</code> supports two
+                                backends exposed through a unified status payload (<code>NetSidecarStatus</code>).
+                                On startup, <code>detect_c2w_net()</code> probes an explicit config path, the launcher
+                                executable directory, and <code>$PATH</code> for an optional <code>c2w-net</code>
+                                binary. When no sidecar is present, Kestrel falls back to its built-in Wisp v1
+                                TCP/UDP WebSocket relay implementing <code>WISP_CONNECT</code> (<code>0x01</code>),
+                                <code>WISP_DATA</code> (<code>0x02</code>), <code>WISP_CONTINUE</code>
+                                (<code>0x03</code>, initial buffer window 128), and <code>WISP_CLOSE</code>
+                                (<code>0x04</code>).
+                            </p>
+                            <p>
+                                Every outbound connection is gated by <code>is_ip_blocked()</code>, which
+                                unconditionally blocks cloud metadata endpoints (<code>169.254.169.254</code> and
+                                <code>fd00:ec2::254</code>), link-local ranges, RFC&nbsp;1918 / ULA private ranges,
+                                loopback, and unspecified addresses. The sole opt-in exception is
+                                <code>10.0.2.2</code> when <code>host_loopback</code> is enabled, allowing guest tools
+                                to reach local host services without opening arbitrary LAN or metadata access.
+                                Companion routes under <code>/forward</code> and <code>/host-cmd</code> handle explicit
+                                localhost port forwarding and controlled host build commands.
+                            </p>
+
+                            <h2 id="wasm-frontend">3. WebAssembly Kernel Worker and Frontend Workspace (<code>web/</code>)</h2>
+                            <p>
+                                The frontend (<code>kestrel-web</code>) isolates the <code>aarch64</code> Linux VM
+                                inside a dedicated Web Worker (<code>web/src/vm/kernel.worker.ts</code>) so heavy
+                                compilation or filesystem I/O never blocks UI rendering.
+                            </p>
+
+                            <h3 id="kernel-worker">3.1 <code>unkernel</code> Integration and Multi-Session PTYs</h3>
+                            <p>
+                                Inside <code>kernel.worker.ts</code>, <code>createKernel</code> from
+                                <code>unkernel/web</code> mounts either a <code>WsFsAdapter</code> pointing at the
+                                launcher's <code>/9p</code> socket (Maximal Mode) or an in-browser
+                                <code>MemoryFs</code> (Portable Web and Polyglot modes). DNS resolution for Wisp uses
+                                DNS-over-HTTPS via <code>createDohLookup()</code> requesting
+                                <code>Accept: application/dns-json</code>.
+                            </p>
+                            <p>
+                                Interactive terminals are backed by <code>xterm.js</code> and
+                                <code>@xterm/addon-fit</code>. Each tab spawns an independent guest shell via
+                                <code>vm.spawn("/bin/sh", [], { cwd: "/work", cols, rows })</code>, piping output
+                                bytes back to the main thread as transferable <code>ArrayBuffer</code>s and reporting
+                                exit codes cleanly so exited tabs can be recovered without rebooting the VM.
+                            </p>
+                            <p>
+                                On disk, Kestrel supports two EROFS root images downloaded by
+                                <code>scripts/setup.sh</code> / <code>scripts/setup.ps1</code>: a compact
+                                <code>alpine.erofs</code> (~3.9&nbsp;MiB, with a custom build wrapper in
+                                <code>distro/alpine-build.sh</code> to pre-bake <code>nano</code>) and a full
+                                <code>debian.erofs</code> (~74&nbsp;MiB) suitable for heavier toolchains and Remote-SSH
+                                workflows documented in <code>distro/DEBIAN_REMOTE_SSH.md</code>.
+                            </p>
+
+                            <h3 id="editor-sync">3.2 Editor, Snapshots, and OAuth 2.0 PKCE Delta Sync</h3>
+                            <p>
+                                Beyond the terminal, Kestrel bundles a closeable tabbed CodeMirror&nbsp;6 editor
+                                (JavaScript, Python, JSON, and Markdown syntax support), a clickable
+                                <code>/work</code> File Explorer modal (<code>+ File</code>, <code>+ Folder</code>,
+                                <code>Rename</code>, <code>Delete</code>), an Onboarding flow, and a 6-tab Settings
+                                drawer that surfaces a one-click <code>Restart VM</code> banner for reboot-required
+                                changes (vCPUs, RAM, distro, or GPU flags). Portable Web Mode persists workspace state
+                                via IndexedDB snapshots and <code>.tar.gz</code> export/import
+                                (<code>web/src/vm/snapshot-store.ts</code>, <code>tar-export.ts</code>), alongside
+                                <code>WebMCP</code> tool hooks (<code>web/src/vm/webmcp.ts</code>).
+                            </p>
+                            <p>
+                                For cross-device workspace sync without a custom backend server, Kestrel implements
+                                public-client OAuth&nbsp;2.0 PKCE (<code>S256</code>, no <code>client_secret</code>)
+                                supporting Google Drive (<code>drive.appdata</code> / <code>drive.file</code>) and
+                                OneDrive (Microsoft Entra ID v2). In Maximal Mode,
+                                <code>launcher/src/server/auth.rs</code> enforces single-use authorization codes by
+                                atomically popping the pending <code>state</code> entry via <code>pop_pending()</code>
+                                <em>before</em> calling <code>exchange_code()</code>. Refresh tokens are stored in the
+                                native OS keychain via <code>keyring-rs</code> (<code>apple-native</code>,
+                                <code>windows-native</code>, and <code>sync-secret-service</code> on Linux)—never in
+                                plaintext config files.
+                            </p>
+
+                            <h2 id="polyglot-packing">4. Offline Polyglot Packaging (<code>build-polyglot.mjs</code>)</h2>
+                            <p>
+                                Running <code>npm run build</code> inside <code>web/</code> executes
+                                <code>tsc --noEmit &amp;&amp; vite build &amp;&amp; node scripts/build-polyglot.mjs</code>.
+                                The Node packer intentionally mirrors the four-part post-<code>IHDR</code>
+                                <code>tEXt</code> layout from <code>polyglotAstroOS</code>'s
+                                <code>pack_polyglot.py</code>:
+                            </p>
+                            <ol>
+                                <li>
+                                    <strong>Verbatim PNG Signature and <code>IHDR</code>:</strong> Splits the
+                                    1200&times;896 cover PNG immediately after <code>IHDR</code> without re-encoding. If
+                                    the standalone cover asset is absent, <code>loadCleanCoverPng()</code> self-heals by
+                                    stripping any prior <code>tEXt polyglot\0</code> chunk from the existing
+                                    <code>kestrel.png</code>.
+                                </li>
+                                <li>
+                                    <strong>Embedded Self-Contained HTML (<code>tEXt</code> Chunk):</strong> Inlines
+                                    built stylesheets and module scripts from <code>dist/assets/</code>, injects a full
+                                    64-hex-character <code>EXPECTED_HASHES</code> manifest into <code>&lt;head&gt;</code>,
+                                    and wraps the HTML inside <code>polyglot\0--&gt;\n...\n&lt;!--</code> so image
+                                    decoders skip it while browsers opening the renamed <code>.html</code> file execute
+                                    it.
+                                </li>
+                                <li>
+                                    <strong>Remaining PNG Chunks (<code>IDAT</code> &hellip; <code>IEND</code>):</strong>
+                                    Appended verbatim so visual rendering remains intact.
+                                </li>
+                                <li>
+                                    <strong>Deduplicated, Shifted Trailing ZIP Archive:</strong> Collects
+                                    <code>dist/assets/</code> and deduplicates identical SHA-256 blobs from
+                                    <code>dist/unkernel/</code>—avoiding double-packing hashed Vite copies of
+                                    <code>unkernel.wasm</code> (~13&nbsp;MiB raw), <code>kwvk-naga.wasm</code>
+                                    (~1.4&nbsp;MiB), <code>virgl.wasm</code> (~479&nbsp;KB), and <code>virgl.mjs</code>
+                                    (~110&nbsp;KB). Every entry is deflated at level&nbsp;9, and
+                                    <code>shiftZipOffsets()</code> adds the exact byte length of the PNG&nbsp;+&nbsp;<code>tEXt</code>
+                                    prefix to every Central Directory (<code>PK\x01\x02</code>) local-header offset and
+                                    the End of Central Directory (<code>PK\x05\x06</code>) offset.
+                                </li>
+                            </ol>
+                            <p>
+                                The resulting <code>kestrel.png</code> weighs <strong>8,728,727&nbsp;bytes
+                                (~8.32&nbsp;MiB)</strong> and writes a companion <code>web/dist/SHA256SUMS</code>
+                                digest (<code>3b35d7285018eef146d8d4fdf3d8ffa3ceb822e680aba0f65f43754709bb6dc8</code>).
+                                As with <code>polyglotAstroOS</code>, platform image recompression strips both the
+                                <code>tEXt</code> chunk and trailing archive, servers returning
+                                <code>X-Content-Type-Options: nosniff</code> with <code>image/png</code> refuse HTML
+                                execution, and macOS Archive Utility rejects ZIP headers not at byte&nbsp;0
+                                (<code>unzip</code> or <code>7z</code> is required).
+                            </p>
+
+                            <h2 id="comparative-analysis">5. Comparative Analysis: Kestrel vs. polyglotAstroOS</h2>
+                            <p>
+                                Kestrel and polyglotAstroOS share the exact same polyglot container geometry, yet they
+                                target opposite ends of the browser-VM design spectrum. polyglotAstroOS optimizes for
+                                minimal wire size and stateless single-file delight on any device, whereas Kestrel
+                                optimizes for real software engineering workflows—mounting host files, compiling code,
+                                persisting state, and optionally collapsing back to an offline polyglot artifact.
+                            </p>
+
+                            <div class="sw-article-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table sw-article-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Architectural Dimension</th>
+                                                <th>Kestrel</th>
+                                                <th>polyglotAstroOS</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Polyglot Size &amp; Cover</td>
+                                                <td>~8.32&nbsp;MiB (1200&times;896 PNG; 8,728,727&nbsp;bytes)</td>
+                                                <td>~2.65&nbsp;MiB (512&times;512 PNG)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Emulator &amp; Guest ISA</td>
+                                                <td><code>unkernel</code> (<code>aarch64</code> Linux 7.x on WebAssembly, JSPI)</td>
+                                                <td>Stripped TinyEMU (<code>riscv32</code> MMU Linux 6.6.63 + OpenSBI)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Root Filesystem</td>
+                                                <td><code>alpine.erofs</code> (~3.9&nbsp;MiB) or <code>debian.erofs</code> (~74&nbsp;MiB)</td>
+                                                <td>LZMA-compressed <code>initramfs</code> (<code>rootfs.cpio</code>) bundled in ZIP</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Host Runtime Model</td>
+                                                <td>Dual-mode: Pure Rust launcher + pinned Chromium <code>159.0.8154.112</code>, static web stub, or <code>file://</code> polyglot</td>
+                                                <td>Browser-only HTML/JS loader (<code>http://</code> or <code>file://</code>)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Workspace &amp; Persistence</td>
+                                                <td>Live host <code>/work</code> over <code>/9p</code> (Maximal), IndexedDB snapshots &amp; <code>.tar.gz</code> (Portable), OAuth PKCE cloud sync</td>
+                                                <td>Strictly ephemeral; time/timezone/coordinates seeded via <code>/proc/cmdline</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Networking</td>
+                                                <td><code>c2w-net</code> sidecar or built-in Wisp v1 TCP/UDP relay + DoH + <code>/forward</code></td>
+                                                <td>None (SLIRP networking stripped from TinyEMU)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Integrity Verification</td>
+                                                <td>Full 64-hex SHA-256 <code>EXPECTED_HASHES</code> manifest + <code>SHA256SUMS</code></td>
+                                                <td>Full 64-hex SHA-256 <code>EXPECTED_HASHES</code> (Web Crypto + pure-JS fallback) + <code>SHA256SUMS</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Primary Workload</td>
+                                                <td>Tabbed CodeMirror 6 + multi-PTY <code>xterm.js</code> dev environment (with optional GPU/Vulkan Wasm)</td>
+                                                <td><code>/usr/bin/astro-clock</code> (<code>ephemera</code> 83&nbsp;KB) on <code>/dev/fb0</code> + <code>webaudio-tinysynth</code> MIDI</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <p>
+                                The ~3.1&times; polyglot size increase—from ~2.65&nbsp;MiB to ~8.32&nbsp;MiB—reflects
+                                both the heavier <code>aarch64</code> kernel image (<code>unkernel.wasm</code> alone is
+                                ~13&nbsp;MiB uncompressed before level-9 deflate) and the optional graphics stack
+                                (<code>kwvk-naga.wasm</code> and <code>virgl.wasm</code>), alongside CodeMirror&nbsp;6
+                                and <code>xterm.js</code>. Unlike polyglotAstroOS, Kestrel does not pack the distro
+                                rootfs inside the PNG cover; keeping <code>alpine.erofs</code> (3.9&nbsp;MiB) and
+                                <code>debian.erofs</code> (74&nbsp;MiB) external prevents the polyglot artifact from
+                                ballooning while letting users swap distributions without rebuilding the web bundle.
+                            </p>
+
+                            <h2 id="security-boundaries">6. Security Boundaries and the <code>file://</code> Origin Constraint</h2>
+                            <p>
+                                Exposing a host filesystem and outbound TCP/UDP socket relay to a browser tab creates
+                                a significantly larger attack surface than a hermetically sealed framebuffer demo.
+                                Kestrel narrows that surface through explicit structural boundaries at every hop:
+                            </p>
+                            <ul>
+                                <li>
+                                    <strong>Loopback and CDP Hygiene:</strong> CDP WebSocket connections pin
+                                    <code>Host: 127.0.0.1:&lt;port&gt;</code>, and the launcher supervises a dedicated
+                                    pinned Chromium profile rather than attaching to the user's daily browser session.
+                                </li>
+                                <li>
+                                    <strong>Filesystem Confinement:</strong> <code>resolve_confined()</code> blocks
+                                    <code>..</code> traversal and symlink escapes outside the mounted
+                                    <code>/work</code> root, with read-only mode supported via <code>ERRNO_EROFS</code>.
+                                </li>
+                                <li>
+                                    <strong>Network Egress Policy:</strong> The built-in Wisp v1 relay blocks cloud
+                                    metadata IPs, link-local ranges, private networks, and loopback by default,
+                                    exposing only <code>10.0.2.2</code> behind the explicit <code>host_loopback</code>
+                                    flag.
+                                </li>
+                                <li>
+                                    <strong>Zero Secret Files:</strong> Public OAuth PKCE (<code>S256</code>) eliminates
+                                    embedded <code>client_secret</code> values; single-use state popping blocks replay;
+                                    and refresh tokens stay inside OS-native keychains via <code>keyring-rs</code>.
+                                </li>
+                            </ul>
+                            <p>
+                                On the opposite end, opening <code>kestrel.png</code> renamed to <code>.html</code>
+                                straight from <code>file://</code> hits the same opaque-origin boundary documented in
+                                polyglotAstroOS: no OPFS, no <code>crossOriginIsolated</code> multi-CPU
+                                <code>SharedArrayBuffer</code>, and no OAuth 2.0 PKCE redirects. Kestrel handles that
+                                degradation deliberately—falling back to a single-CPU ephemeral session with
+                                <code>.tar.gz</code> archive export so the user can still extract their work cleanly.
+                            </p>
+
+                            <h2 id="takeaways">7. Architectural Trade-Offs and Engineering Takeaways</h2>
+                            <p>
+                                Building Kestrel alongside polyglotAstroOS clarifies three practical principles for
+                                engineering browser-hosted virtual machines:
+                            </p>
+                            <ol>
+                                <li>
+                                    <strong>Separate the Immutable Host Shell from Swappable Rootfs Images:</strong>
+                                    Packing the Wasm runtime, editor, and terminal into an ~8.32&nbsp;MiB polyglot
+                                    while leaving <code>alpine.erofs</code> (3.9&nbsp;MiB) and <code>debian.erofs</code>
+                                    (74&nbsp;MiB) outside keeps the distributable shell fast to verify, hash, and
+                                    update—even when supporting full Debian toolchains.
+                                </li>
+                                <li>
+                                    <strong>A Thin Native Supervisor Beats Rebuilding the Browser:</strong> Writing a
+                                    focused Rust binary around <code>axum</code>, <code>tokio-tungstenite</code>,
+                                    <code>keyring</code>, and CDP supervision delivers live <code>/9p</code> mounts,
+                                    COOP/COEP headers, Wisp egress filtering, and keychain storage without bundling a
+                                    forked Electron runtime or duplicating browser engineering.
+                                </li>
+                                <li>
+                                    <strong>Treat Opaque Origins as a First-Class Runtime Mode:</strong> By centralizing
+                                    capability detection in <code>detectRuntimeMode()</code>, a single Vite codebase can
+                                    span Maximal Mode, hosted <code>https://</code> Portable Web Mode, and offline
+                                    <code>file://</code> polyglots without brittle special cases—exposing exactly the
+                                    persistence and networking primitives the current origin safely supports.
+                                </li>
+                            </ol>
+
+                            <hr class="my-5" style="border-color: var(--sw-border-strong);" />
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <a class="btn-sw-outline" href="index.html">&larr; All Blog Posts</a>
+                                <a class="btn-sw-primary" href="https://github.com/glloydNAT/kestrel"
+                                    target="_blank" rel="noopener noreferrer">
+                                    View Repository on GitHub &rarr;
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+
+                    <aside class="col-lg-4 order-1 order-lg-2">
+                        <div class="sticky-lg-top" style="top: 5.5rem;">
+                            <nav class="sw-article-toc" aria-label="Table of contents">
+                                <div class="sw-article-toc-title">On This Page</div>
+                                <ol>
+                                    <li><a href="#runtime-modes">Dual-Mode Architecture &amp; Detection</a></li>
+                                    <li><a href="#rust-launcher">Pure Rust Launcher &amp; CDP</a></li>
+                                    <li><a href="#wasm-frontend">Wasm Kernel Worker &amp; Workspace</a></li>
+                                    <li><a href="#polyglot-packing">Offline Polyglot Packaging</a></li>
+                                    <li><a href="#comparative-analysis">Kestrel vs. polyglotAstroOS</a></li>
+                                    <li><a href="#security-boundaries">Security Boundaries &amp; <code>file://</code></a></li>
+                                    <li><a href="#takeaways">Engineering Takeaways</a></li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="sw-footer">
+        <div class="container">
+            <div class="row gy-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="fw-semibold font-serif fs-5">Garrett Ross Lloyd</div>
+                    <div class="sw-footer-muted">
+                        &copy; 2026 Garrett Ross Lloyd, rights retained where applicable.
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="d-flex flex-wrap justify-content-md-end gap-3">
+                        <a href="../index.html">Home</a>
+                        <a href="index.html">Blog</a>
+                        <a href="#top" data-email-trigger>Email</a>
+                        <a href="https://github.com/glloydNAT" target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <a href="https://orcid.org/0009-0009-0937-300X" target="_blank"
+                            rel="noopener noreferrer">ORCID</a>
+                        <a href="../DigitalMera/index.html" target="_blank" rel="noopener noreferrer">DigitalMera</a>
+                        <a href="../files/GarrettLloyd_CV_12.14.26.pdf" target="_blank"
+                            rel="noopener noreferrer">CV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>
