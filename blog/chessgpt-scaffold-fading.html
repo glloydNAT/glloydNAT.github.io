@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Scaffold Fading, Privileged Distillation, and Emergent World Models in ChessGPT — Garrett Ross Lloyd</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="A distillation of the chessGPT_scaffoldFading experiment: testing unaugmented survival pressure, always-on scaffolding, and linear scaffold fading with reverse-KL distillation on a ~3.2M-parameter character-level chess transformer.">
+
+    <!-- Open Graph / Facebook / LinkedIn -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://glloydnat.github.io/blog/chessgpt-scaffold-fading.html">
+    <meta property="og:title"
+        content="Scaffold Fading, Privileged Distillation, and Emergent World Models in ChessGPT">
+    <meta property="og:description"
+        content="A distillation of the chessGPT_scaffoldFading experiment: testing unaugmented survival pressure, always-on scaffolding, and linear scaffold fading with reverse-KL distillation on a ~3.2M-parameter character-level chess transformer.">
+    <meta property="og:image" content="https://glloydnat.github.io/blog/chessgpt-dashboard.png">
+
+    <!-- X (Twitter) -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title"
+        content="Scaffold Fading, Privileged Distillation, and Emergent World Models in ChessGPT">
+    <meta name="twitter:description"
+        content="A distillation of the chessGPT_scaffoldFading experiment: testing unaugmented survival pressure, always-on scaffolding, and linear scaffold fading with reverse-KL distillation on a ~3.2M-parameter character-level chess transformer.">
+    <meta name="twitter:image" content="https://glloydnat.github.io/blog/chessgpt-dashboard.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+
+    <link rel="stylesheet" href="../includes/scripts/bootstrap.min.css" />
+    <link rel="stylesheet" href="../includes/styles/style.css" />
+
+    <script src="../includes/scripts/bootstrap.bundle.min.js" defer></script>
+    <script src="../includes/scripts/main.js" defer></script>
+</head>
+
+<body>
+    <div class="sw-horizon-bar" aria-hidden="true"></div>
+
+    <nav class="navbar navbar-expand-lg sticky-top sw-navbar" id="navbar" aria-label="Primary navigation">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">Garrett <span>Lloyd</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#research">Research</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#repositories">Repositories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#skills">Skills</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#experience">Experience &amp; Publications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#cv">CV</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">Blog</a>
+                    </li>
+                    <li class="d-none d-lg-block nav-divider" aria-hidden="true"></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../DigitalMera/index.html" target="_blank"
+                            rel="noopener noreferrer">DigitalMera</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://github.com/glloydNAT" target="_blank"
+                            rel="noopener noreferrer">GitHub</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://orcid.org/0009-0009-0937-300X" target="_blank"
+                            rel="noopener noreferrer">ORCID</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#top" data-email-trigger>Email</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="sw-article-header" id="top">
+        <div class="container">
+            <a class="sw-article-back" href="index.html">&larr; Back to Blog</a>
+            <div class="d-block">
+                <div class="sw-eyebrow">Mechanistic Interpretability &amp; ML Experiments</div>
+            </div>
+            <h1 class="sw-article-title">
+                Scaffold Fading, Privileged Distillation, and Emergent World Models in ChessGPT
+            </h1>
+            <div class="sw-blog-meta mb-3">
+                <span>By <strong>Garrett Ross Lloyd</strong></span>
+                <span aria-hidden="true">&middot;</span>
+                <time datetime="2027-01-01">January 1, 2027</time>
+                <span aria-hidden="true">&middot;</span>
+                <span>10 min read</span>
+                <span aria-hidden="true">&middot;</span>
+                <a href="https://github.com/glloydNAT/chessGPT_scaffoldFading" target="_blank"
+                    rel="noopener noreferrer">glloydNAT/chessGPT_scaffoldFading &nearr;</a>
+                <span aria-hidden="true">&middot;</span>
+                <a href="../files/Lloyd_2026_scaffold-fading-chess-transformers.pdf" target="_blank"
+                    rel="noopener noreferrer">Full Paper (PDF) &nearr;</a>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="sw-pill sw-pill-sage">Python</span>
+                <span class="sw-pill">PyTorch</span>
+                <span class="sw-pill">Transformers</span>
+                <span class="sw-pill">Interpretability</span>
+                <span class="sw-pill">SAE</span>
+                <span class="sw-pill">Chess</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="sw-section">
+            <div class="container">
+                <div class="row g-5">
+                    <div class="col-lg-8 order-2 order-lg-1">
+                        <article class="sw-article-wrap sw-article-body">
+                            <p>
+                                Small autoregressive transformers trained on chess Portable Game Notation (PGN) face a
+                                stubborn curriculum paradox. Without external help, a compact model (~400&ndash;600 Elo)
+                                forfeits games early via illegal moves before ever reaching rich middlegames or
+                                endgames. Supplying external scaffolding&mdash;an explicit 832-dimensional board tensor
+                                paired with a legal-move prefix trie&mdash;stops those forfeits immediately, but
+                                introduces a quieter risk: <em>cognitive offloading</em>. If gradient descent can lean
+                                on the injected board vector and trie filter, why spend scarce residual-stream capacity
+                                learning chess rules from raw PGN text alone?
+                            </p>
+                            <p>
+                                This post distills the full technical report,
+                                <a href="../files/Lloyd_2026_scaffold-fading-chess-transformers.pdf" target="_blank"
+                                    rel="noopener noreferrer"><em>Scaffold Fading, Privileged Distillation, and Emergent
+                                        World Models in Character-Level Chess Transformers</em> (PDF)</a>,
+                                from <code>chessGPT_scaffoldFading</code>
+                                (<a href="https://github.com/glloydNAT/chessGPT_scaffoldFading" target="_blank"
+                                    rel="noopener noreferrer"><code>glloydNAT/chessGPT_scaffoldFading</code></a>):
+                                a controlled three-arm experiment testing whether linearly fading external scaffolding
+                                while distilling privileged teacher logits into an unassisted student reconciles early
+                                exploration with genuine internal world-model formation at ~3.2M parameters.
+                            </p>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="chessgpt-dashboard.png"
+                                    alt="Combined 2x2 experiment dashboard showing Stockfish Elo progression, unassisted move legality, Layer 4 linear probe accuracy, and gauntlet score and validation loss across Cycles 1 to 8"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    Combined 2&times;2 dashboard summarizing Stockfish Elo progression, unassisted move
+                                    legality, Layer&nbsp;4 linear-probe accuracy, and gauntlet score / validation loss
+                                    across Cycles&nbsp;1&ndash;8.
+                                </figcaption>
+                            </figure>
+
+                            <h2 id="tl-dr">1. Headline Findings</h2>
+                            <p>
+                                Evaluated unassisted (<code>board_vec=None</code>, no prefix trie, full-context
+                                left-padding alignment for Arms&nbsp;B and&nbsp;C) across eight curriculum cycles
+                                against Stockfish (<code>Skill0_d1</code>, ~800 Elo), the three arms separate cleanly:
+                            </p>
+                            <ul>
+                                <li>
+                                    <strong>Arm A (Unaugmented Survival Pressure)</strong> climbed monotonically to
+                                    <strong>79.64%</strong> move legality (+34.41&nbsp;pp over Cycle&nbsp;1),
+                                    <strong>0.4807</strong> validation loss, and <strong>38.04%</strong> Layer&nbsp;4
+                                    occupied-square probe accuracy. In post-Cycle-8 Sparse Autoencoder (SAE) analysis,
+                                    it produced <strong>4&ndash;5&times; lower unexplained variance</strong>
+                                    (6.15%&ndash;6.70% vs. 24.53%&ndash;33.42%), ~15&nbsp;pp fewer dead features, and
+                                    smooth causal steering (KL&nbsp;=&nbsp;5.5408 &rarr; 0.0053).
+                                </li>
+                                <li>
+                                    <strong>Arm B (Always-On Scaffolding)</strong> plateaued and drifted worse in
+                                    validation loss (<strong>0.6987</strong>), fell to <strong>0.00%</strong>
+                                    unassisted legality by Cycle&nbsp;4, and ended lowest on Layer&nbsp;4
+                                    occupied-square probing (<strong>37.01%</strong>), with flat
+                                    <code>KL = 0.0</code> steering.
+                                </li>
+                                <li>
+                                    <strong>Arm C (Scaffold Fading + Reverse-KL Distillation)</strong> steadily improved
+                                    in-distribution validation loss to <strong>0.5955</strong> (0.1032 below Arm&nbsp;B)
+                                    and led overall 64-square linear probing across all six layers
+                                    (<strong>70.47%</strong> peak at Layer&nbsp;5). Yet its unassisted move sampling
+                                    still collapsed to <strong>0.00%</strong> by Cycle&nbsp;6 due to token-0 delimiter
+                                    emission (<code>raw_san = ''</code>), and its Layer&nbsp;4 SAE geometry and steering
+                                    (<code>KL = 0.0</code>) mirrored Arm&nbsp;B.
+                                </li>
+                                <li>
+                                    <strong>No arm cleared 800 Elo.</strong> Dual promotion gates (50% score rate and
+                                    92% unassisted legality), compounding illegal-move forfeits, and a ~3.2M-parameter
+                                    tactical capacity ceiling kept all three arms anchored at <code>Skill0_d1</code>
+                                    &mdash;including scaffolded Arm&nbsp;B, which never scored above 0.05%.
+                                </li>
+                            </ul>
+
+                            <h2 id="experimental-design">2. Model Architecture and Three-Arm Setup</h2>
+                            <p>
+                                To isolate the effect of scaffolding without parameter-count confounds, all three arms
+                                fork from a single shared <strong>~3.2M-parameter</strong> base checkpoint
+                                (<code>out-base/ckpt.pt</code>): a 6-layer, 6-head character-level causal transformer
+                                (<code>n_embd = 192</code>, <code>block_size = 256</code>, <code>dropout = 0.1</code>,
+                                ~33-character PGN vocabulary).
+                            </p>
+                            <p>
+                                For Arms&nbsp;B and&nbsp;C, a linear projection layer (<code>board_proj</code>) maps an
+                                832-dimensional binary board tensor (64 squares &times; 13 occupancy classes) into the
+                                residual stream at token position&nbsp;0. During scaffolded play, a batched legal-move
+                                prefix trie (<code>trie_sampler.py</code>) restricts sampling to valid Standard
+                                Algebraic Notation (SAN) continuations without injecting Stockfish evaluations.
+                            </p>
+
+                            <div class="sw-article-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table sw-article-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Arm</th>
+                                                <th>Training Input</th>
+                                                <th>Scaffolding Schedule</th>
+                                                <th>Fine-Tuning Objective</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Arm A</strong><br><code>out-arm-a/</code></td>
+                                                <td>Raw PGN only (<code>board_vec=None</code>); unmasked sampling;
+                                                    immediate forfeit on illegal move</td>
+                                                <td>None (0% across all cycles)</td>
+                                                <td>Masked cross-entropy on continuous <code>train.bin</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Arm B</strong><br><code>out-arm-b/</code></td>
+                                                <td>PGN + 832-dim <code>board_proj</code> tensor + legal-move prefix
+                                                    trie</td>
+                                                <td>Always-on (<code>p_scaffold = 1.00</code>)</td>
+                                                <td>Masked cross-entropy on left-padded turn-aligned
+                                                    <code>.npy</code> shards</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Arm C</strong><br><code>out-arm-c/</code></td>
+                                                <td>Mix of scaffolded and unassisted games set by
+                                                    <code>p_scaffold</code></td>
+                                                <td>Linear fade: <code>max(0, 1 &minus; (c&minus;1)/7)</code>
+                                                    (1.00 &rarr; 0.00)</td>
+                                                <td>Privileged teacher CE + student CE + reverse-KL
+                                                    (<code>&alpha; = 0.5</code>)</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <p>
+                                Arm&nbsp;C adapts Learning Using Privileged Information (LUPI) and EDGE-style
+                                experience distillation. Each turn-aligned batch runs both a teacher pass (with the
+                                832-dim board vector) and a student pass (<code>board_vec=None</code>) through the
+                                same weights, minimizing:
+                            </p>
+                            <p class="ms-3">
+                                <code>L<sub>Arm C</sub>(&theta;) = L<sub>CE</sub>(&pi;<sub>&theta;</sub>(&middot; | x<sub>PGN</sub>, b)) + L<sub>CE</sub>(&pi;<sub>&theta;</sub>(&middot; | x<sub>PGN</sub>)) + &alpha;<sub>distill</sub> D<sub>KL</sub>(&pi;<sub>&theta;</sub>(&middot; | x<sub>PGN</sub>) &parallel; &pi;<sub>sg(&theta;)</sub>(&middot; | x<sub>PGN</sub>, b))</code>
+                            </p>
+                            <p>
+                                Because the KL term is mode-seeking and computed over the student&rsquo;s own PGN
+                                support (with <code>sg(&middot;)</code> stop-gradient protecting the teacher), it pulls
+                                the unguided policy toward the board-aware teacher&rsquo;s high-probability modes.
+                            </p>
+
+                            <h3 id="curriculum-protocol">2.1 Curriculum, Replay, and Evaluation Hygiene</h3>
+                            <p>
+                                Base data comes from Lichess games filtered to <code>min_elo = 2000</code> and
+                                <code>min_moves = 15</code> (up to 100,000 games), keeping a static 10% validation
+                                split and 2,000 unseen middlegame positions (plies&nbsp;20&ndash;50) for probing,
+                                interventions, and SAE training. Every curriculum cycle plays
+                                <strong>2,000 games</strong> per arm alternating White/Black from a balanced 16-opening
+                                book, followed by depth-6 Stockfish blunder masking (<code>BLUNDER_CP = 100</code>) and
+                                <strong>75/25 replay blending</strong> (75% Lichess replay, 25% new curriculum games).
+                            </p>
+                            <p>
+                                To prevent format mismatches, Arms&nbsp;B and&nbsp;C use turn-aligned
+                                <code>.npy</code> shards left-padded to <code>block_size - 1 = 255</code> tokens, with
+                                <code>pad_to_full_ctx=True</code> enforced identically during sampling, unassisted
+                                100-game cross-evaluation, probing, interventions, and SAE steering. Move-boundary
+                                prompt normalization ensures unassisted prompts always end at the exact start of the
+                                next SAN move.
+                            </p>
+
+                            <h2 id="curriculum-results">3. Curriculum Dynamics Across Cycles 1&ndash;8</h2>
+                            <p>
+                                All three arms start from the same checkpoint in Cycle&nbsp;1 on
+                                <code>Skill0_d1</code> (~800 Elo). After Cycle&nbsp;1 fine-tuning, Cycle&nbsp;2 brings
+                                sharp gains across the board: unassisted legality jumps to <strong>74.16%</strong> for
+                                Arm&nbsp;C, <strong>71.35%</strong> for Arm&nbsp;B, and <strong>68.11%</strong> for
+                                Arm&nbsp;A. Immediately afterward, their trajectories diverge.
+                            </p>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="chessgpt-legality-vs-crutch.png"
+                                    alt="Unassisted move legality across Cycles 1 to 8 showing Arm A rising to 79.64 percent while Arm B drops to 0 percent in Cycle 4 and Arm C drops to 0 percent in Cycle 6"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    Unassisted move legality across Cycles&nbsp;1&ndash;8. Arm&nbsp;A climbs steadily
+                                    to 79.64% (still below the 92% promotion gate), Arm&nbsp;B collapses in
+                                    Cycle&nbsp;4, and Arm&nbsp;C holds out through Cycle&nbsp;3 (64.16%) before hitting
+                                    0.00% in Cycle&nbsp;6.
+                                </figcaption>
+                            </figure>
+
+                            <p>
+                                Why did Arm&nbsp;C&rsquo;s validation loss keep improving
+                                (<code>1.3852 &rarr; 0.6709 &rarr; 0.6462 &rarr; 0.6301 &rarr; 0.6162 &rarr; 0.6055 &rarr; 0.5955</code>)
+                                even while unassisted legality collapsed to 0.00%? Greedy move-start diagnostics on
+                                standardized opening prompts reveal a <strong>token-0 delimiter failure</strong>:
+                                whereas Cycle&nbsp;4 Arm&nbsp;C still entered SAN space greedily
+                                (<code>raw_san = 'd'</code>), Cycle&nbsp;6 Arm&nbsp;C shifted to emitting a delimiter at
+                                token&nbsp;0 (<code>raw_san = ''</code>), matching Arm&nbsp;B&rsquo;s immediate-forfeit
+                                failure mode despite steadily better middlegame token predictions.
+                            </p>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="chessgpt-scaffolding-brittleness.png"
+                                    alt="Arm C scaffold fading schedule annealing p_scaffold from 1.00 to 0.00 alongside unassisted legality and Scaffolding Brittleness Index"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    Arm&nbsp;C&rsquo;s linear fade schedule (<code>p_scaffold</code> annealing from
+                                    1.00 to 0.00), unassisted legality, and Scaffolding Brittleness Index (SBI). In
+                                    Cycle&nbsp;8, <code>p_scaffold = 0.00</code> leaves zero scaffolded games, so the
+                                    runner records <code>SBI = 0.00</code> by definition rather than internalized play.
+                                </figcaption>
+                            </figure>
+
+                            <div class="sw-article-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table sw-article-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Cycle</th>
+                                                <th>Arm A Legality / Val Loss</th>
+                                                <th>Arm B Unassisted Legality / Val Loss</th>
+                                                <th>Arm C <code>p_scaffold</code> / Unassisted Legality / Val Loss</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>1</td>
+                                                <td>45.23% / 0.5506</td>
+                                                <td>38.27% / 1.3852</td>
+                                                <td>1.00 / 37.50% / 1.3852</td>
+                                            </tr>
+                                            <tr>
+                                                <td>2</td>
+                                                <td>68.11% / 0.5206</td>
+                                                <td>71.35% / 0.6868</td>
+                                                <td>0.86 / 74.16% / 0.6709</td>
+                                            </tr>
+                                            <tr>
+                                                <td>3</td>
+                                                <td>73.13% / 0.5097</td>
+                                                <td>24.81% / 0.6931</td>
+                                                <td>0.71 / 64.16% / 0.6462</td>
+                                            </tr>
+                                            <tr>
+                                                <td>4</td>
+                                                <td>75.94% / 0.5022</td>
+                                                <td>0.00% / 0.6922</td>
+                                                <td>0.57 / 9.91% / 0.6301</td>
+                                            </tr>
+                                            <tr>
+                                                <td>5*</td>
+                                                <td>75.76% / 0.4989</td>
+                                                <td>0.00% / 0.6922</td>
+                                                <td>0.43 / 1.96% / 0.6301</td>
+                                            </tr>
+                                            <tr>
+                                                <td>6</td>
+                                                <td>77.56% / 0.4898</td>
+                                                <td>0.00% / 0.6939</td>
+                                                <td>0.29 / 0.00% / 0.6162</td>
+                                            </tr>
+                                            <tr>
+                                                <td>7</td>
+                                                <td>78.81% / 0.4865</td>
+                                                <td>0.00% / 0.6985</td>
+                                                <td>0.14 / 0.00% / 0.6055</td>
+                                            </tr>
+                                            <tr>
+                                                <td>8</td>
+                                                <td><strong>79.64% / 0.4807</strong></td>
+                                                <td>0.00% / 0.6987</td>
+                                                <td>0.00 / 0.00% / <strong>0.5955</strong></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <p class="small text-body-secondary">
+                                <em>*Methodological note on Cycle&nbsp;5:</em> A mid-cycle interruption occurred after
+                                Arm&nbsp;A finished its fourth update but before Arms&nbsp;B and&nbsp;C finished theirs.
+                                Cycle&nbsp;5 therefore evaluates updated weights for Arm&nbsp;A and unchanged
+                                Cycle&nbsp;4 weights for Arms&nbsp;B and&nbsp;C&mdash;meaning Arm&nbsp;C&rsquo;s shift
+                                from 9.91% to 1.96% on identical weights directly illustrates
+                                <code>temperature = 0.8</code> sampling variance near the move-termination boundary.
+                                Synchronized fine-tuning resumed after Cycle&nbsp;5.
+                            </p>
+
+                            <h2 id="why-no-elo">4. Why None of the Arms Climbed Past 800 Elo</h2>
+                            <p>
+                                Four coupled factors explain why every arm stayed anchored at
+                                <code>Skill0_d1</code> (~800 Elo) throughout the experiment:
+                            </p>
+                            <ol>
+                                <li>
+                                    <strong>Strict Dual Promotion Gates:</strong> Advancing to <code>Skill0_d2</code>
+                                    (~1000 Elo) requires both a <strong>50% cycle score rate</strong> and (for
+                                    Arms&nbsp;A and&nbsp;C) <strong>92% unassisted move legality</strong>. Even
+                                    Arm&nbsp;A&rsquo;s peak of 79.64% remained 12.36&nbsp;pp below the legality gate.
+                                </li>
+                                <li>
+                                    <strong>Compounding Illegal-Move Forfeits:</strong> Because games terminate on the
+                                    first illegal move, surviving 20 consecutive model moves at 79.64% per-move legality
+                                    has probability <code>0.7964<sup>20</sup> &approx; 1.1%</code>.
+                                </li>
+                                <li>
+                                    <strong>A ~3.2M-Parameter Tactical Ceiling:</strong> Arm&nbsp;B proves that
+                                    legality alone does not confer strength. Protected by the prefix trie across 100% of
+                                    native games, Arm&nbsp;B still scored only <strong>0.00%&ndash;0.05%</strong>
+                                    (at most a single draw in 2,000 games) against <code>Skill0_d1</code>.
+                                </li>
+                                <li>
+                                    <strong>Blunder-Masking + 75/25 Replay Under Near-100% Losses:</strong> When a
+                                    ~400&ndash;600 Elo model loses nearly every game, depth-6 blunder masking zeros out
+                                    most of its own moves, leaving updates to refine general PGN prediction and board
+                                    tracking rather than winning self-play trajectories.
+                                </li>
+                            </ol>
+
+                            <h2 id="interpretability">5. Mechanistic Interpretability: Probes, Interventions, and SAEs</h2>
+                            <p>
+                                Running the standalone interpretability suite (<code>probe_board.py --all_layers</code>,
+                                <code>intervene_board.py</code>, and <code>train_sae.py</code>) on Cycle&nbsp;8
+                                checkpoints with <code>board_vec=None</code> exposes a striking split between linearly
+                                decodable board state and sparse, causally steerable feature geometry.
+                            </p>
+
+                            <h3 id="linear-probes">5.1 Layer-Wise 64-Square Linear Probes</h3>
+                            <p>
+                                All three arms concentrate board-state tracking monotonically toward Layer&nbsp;5.
+                                Across Layers&nbsp;0&ndash;4, Arm&nbsp;C leads overall 64-square accuracy at every layer
+                                (68.07% &rarr; 69.41%) and beats Arm&nbsp;B on occupied squares by
+                                +0.76 to +0.98&nbsp;pp&mdash;confirming that scaffold fading with reverse-KL
+                                distillation preserves intermediate spatial representations better than permanent
+                                scaffolding. At Layer&nbsp;5, Arm&nbsp;A edges ahead on occupied squares
+                                (<strong>40.45%</strong> vs. 40.41% for Arm&nbsp;B and 39.67% for Arm&nbsp;C), while
+                                Arm&nbsp;C tops overall accuracy (<strong>70.47%</strong>). All three cluster tightly
+                                near 39.7%&ndash;40.5% occupied-square accuracy, reflecting a shared ~3.2M-parameter
+                                ceiling far below larger 25M&ndash;50M chess GPTs.
+                            </p>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="chessgpt-layer-probe-curves.png"
+                                    alt="Layer-by-layer occupied-square and overall 64-square linear probe accuracy across transformer layers 0 to 5 for Arms A, B, and C"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    Layer-by-layer 64-square linear-probe accuracy (Layers&nbsp;0&ndash;5) for
+                                    Cycle&nbsp;8 checkpoints evaluated unassisted (<code>board_vec=None</code>).
+                                </figcaption>
+                            </figure>
+
+                            <h3 id="interventions-and-sae">5.2 Counterfactual Interventions &amp; SAE Feature Geometry</h3>
+                            <p>
+                                On Layer&nbsp;4 counterfactual piece-deletion testing (<code>&alpha; = 2.0</code>),
+                                Arms&nbsp;B and&nbsp;C yield <strong>0 valid test cases</strong> because their greedy
+                                unassisted baseline emits a token-0 delimiter. In Arm&nbsp;A (<code>n = 405</code>
+                                sampled moves across 81 valid middlegame positions), subtracting the normalized
+                                piece-occupancy direction raises legality on the hypothetical piece-deleted board by
+                                +3.45&nbsp;pp (<code>29.14% &rarr; 32.59%</code>), while original-board legality edges
+                                slightly upward (<code>47.65% &rarr; 49.14%</code>)&mdash;a modest causal nudge rather
+                                than a sharp flip.
+                            </p>
+                            <p>
+                                The sharpest divergence appears when training a tied-weight Sparse Autoencoder
+                                (<code>R = 4</code>, <code>d_hid = 768</code>) on Layer&nbsp;4 activations across
+                                three L1 sparsity penalties (<code>&alpha; &isin; {3e-4, 8.6e-4, 2e-3}</code>):
+                            </p>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="chessgpt-sae-sparsity-tradeoff.png"
+                                    alt="Layer 4 SAE L0 sparsity versus unexplained variance across alpha values for Arms A, B, and C"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    Layer&nbsp;4 SAE L<sub>0</sub> sparsity versus unexplained variance
+                                    (<code>1 &minus; R<sup>2</sup></code>). At comparable sparsity (~171&ndash;185
+                                    active features per position), Arm&nbsp;A achieves <strong>4&ndash;5&times; lower
+                                    unexplained variance</strong> (6.15%&ndash;6.70%) than Arm&nbsp;B
+                                    (24.53%&ndash;26.15%) and Arm&nbsp;C (30.11%&ndash;33.42%), with ~15&nbsp;pp fewer
+                                    dead features (50.91%&ndash;54.82% vs. 66.67%&ndash;69.66%).
+                                </figcaption>
+                            </figure>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="chessgpt-sae-steering.png"
+                                    alt="Layer 4 SAE surgical causal steering showing KL divergence versus patched features k and L2 edit magnitude"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    Layer&nbsp;4 SAE surgical causal steering (<code>&alpha; = 8.6e-4</code>,
+                                    <code>k = 1..256</code> patched features). Patching top-<code>k</code> features in
+                                    Arm&nbsp;A smoothly drives KL divergence from <strong>5.5408</strong>
+                                    (<code>k = 1</code>) down to <strong>0.0053</strong> (<code>k = 64</code>) and
+                                    0.0000 by <code>k = 128</code>. Arms&nbsp;B and&nbsp;C stay completely flat at
+                                    <code>KL = 0.0000</code> because both collapse to the same token-0 delimiter
+                                    distribution regardless of Layer&nbsp;4 edits.
+                                </figcaption>
+                            </figure>
+
+                            <div class="sw-article-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table sw-article-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Cycle 8 Metric</th>
+                                                <th>Arm A (Unaugmented)</th>
+                                                <th>Arm B (Always-On)</th>
+                                                <th>Arm C (Fading + Distill)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Peak Probe Overall / Occupied (Layer&nbsp;5)</td>
+                                                <td>70.17% / <strong>40.45%</strong></td>
+                                                <td>70.31% / 40.41%</td>
+                                                <td><strong>70.47%</strong> / 39.67%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Piece-Deletion Legal (Orig. &rarr; Mod.)</td>
+                                                <td>47.65%&rarr;49.14% / 29.14%&rarr;32.59%</td>
+                                                <td>N/A (0 valid positions)</td>
+                                                <td>N/A (0 valid positions)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Best SAE Unexplained Var. / Dead %</td>
+                                                <td><strong>6.15%</strong> / <strong>53.26%</strong></td>
+                                                <td>24.53% / 69.01%</td>
+                                                <td>30.11% / 68.36%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>SAE Steering KL (<code>k=1 &rarr; k=64</code>)</td>
+                                                <td><strong>5.5408 &rarr; 0.0053</strong></td>
+                                                <td>0.0000 across all <code>k</code></td>
+                                                <td>0.0000 across all <code>k</code></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <h2 id="takeaways">6. Takeaways &amp; Future Directions</h2>
+                            <ol>
+                                <li>
+                                    <strong>Scaffolding Trades Clean Geometry for Early Survival:</strong> Always-on
+                                    scaffolding invites reliance that degrades unassisted validation loss and leaves
+                                    Layer&nbsp;4 representations noisier, sparser in useful features, and causally flat
+                                    at test time.
+                                </li>
+                                <li>
+                                    <strong>Distillation Can Improve Internal State Without Fixing Move Boundaries:</strong>
+                                    Arm&nbsp;C genuinely beat Arm&nbsp;B in validation loss (&minus;0.1032) and
+                                    intermediate Layers&nbsp;0&ndash;4 probing, yet a single autoregressive
+                                    token-0 delimiter failure wiped out 100-game unassisted play.
+                                </li>
+                                <li>
+                                    <strong>Unaugmented Pressure Produces the Cleanest Subspace at 3.2M Scale:</strong>
+                                    Arm&nbsp;A&rsquo;s 4&ndash;5&times; lower SAE unexplained variance, lower dead
+                                    feature rate, and smooth causal steering show that surviving without a crutch forces
+                                    far more compact, manipulable internal representations.
+                                </li>
+                                <li>
+                                    <strong>Scale Still Dominates Tactics:</strong> Breaking past 800 Elo against
+                                    Stockfish requires moving beyond a fixed 6-layer, 192-dim standard transformer
+                                    toward greater capacity, iterative latent depth, or stronger geometric inductive
+                                    biases.
+                                </li>
+                            </ol>
+
+                            <hr class="my-5" style="border-color: var(--sw-border-strong);" />
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <a class="btn-sw-outline" href="index.html">&larr; All Blog Posts</a>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn-sw-outline"
+                                        href="../files/Lloyd_2026_scaffold-fading-chess-transformers.pdf" target="_blank"
+                                        rel="noopener noreferrer">
+                                        Read Full Paper (PDF) &rarr;
+                                    </a>
+                                    <a class="btn-sw-primary"
+                                        href="https://github.com/glloydNAT/chessGPT_scaffoldFading" target="_blank"
+                                        rel="noopener noreferrer">
+                                        View Repository on GitHub &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <aside class="col-lg-4 order-1 order-lg-2">
+                        <div class="sticky-lg-top" style="top: 5.5rem;">
+                            <nav class="sw-article-toc" aria-label="Table of contents">
+                                <div class="sw-article-toc-title">On This Page</div>
+                                <ol>
+                                    <li><a href="#tl-dr">Headline Findings</a></li>
+                                    <li><a href="#experimental-design">Architecture &amp; Three-Arm Setup</a></li>
+                                    <li><a href="#curriculum-results">Curriculum Dynamics (Cycles 1&ndash;8)</a></li>
+                                    <li><a href="#why-no-elo">Why No Arm Passed 800 Elo</a></li>
+                                    <li><a href="#interpretability">Probes, Interventions &amp; SAEs</a></li>
+                                    <li><a href="#takeaways">Takeaways &amp; Future Directions</a></li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="sw-footer">
+        <div class="container">
+            <div class="row gy-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="fw-semibold font-serif fs-5">Garrett Ross Lloyd</div>
+                    <div class="sw-footer-muted">
+                        &copy; 2026 Garrett Ross Lloyd, rights retained where applicable.
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="d-flex flex-wrap justify-content-md-end gap-3">
+                        <a href="../index.html">Home</a>
+                        <a href="index.html">Blog</a>
+                        <a href="#top" data-email-trigger>Email</a>
+                        <a href="https://github.com/glloydNAT" target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <a href="https://orcid.org/0009-0009-0937-300X" target="_blank"
+                            rel="noopener noreferrer">ORCID</a>
+                        <a href="../DigitalMera/index.html" target="_blank" rel="noopener noreferrer">DigitalMera</a>
+                        <a href="../files/GarrettLloyd_CV_12.14.26.pdf" target="_blank"
+                            rel="noopener noreferrer">CV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

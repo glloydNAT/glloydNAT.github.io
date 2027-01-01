@@ -10,9 +10,9 @@
     const PINNED_REPOS = [
         {
             owner: "glloydNAT",
-            name: "goNC",
-            url: "https://github.com/glloydNAT/goNC",
-            fallbackDescription: "Public repository on GitHub.",
+            name: "chessGPT_scaffoldFading",
+            url: "https://github.com/glloydNAT/chessGPT_scaffoldFading",
+            fallbackDescription: "Three-arm experiment testing unaugmented survival pressure, always-on scaffolding, and linear scaffold fading with reverse-KL distillation on a ~3.2M-parameter character-level chess transformer.",
             tags: ["GitHub", "Pinned"]
         },
         {
