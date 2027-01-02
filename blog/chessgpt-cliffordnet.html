@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Iterative Latent Depth and Geometric Algebra in Chess Transformers: Fixed-Depth GPT vs. Causal Looped CliffordNet — Garrett Ross Lloyd</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="A distillation of the chessGPT_cliffordNet experiment: an unassisted, parameter-matched comparison of a fixed-depth 6-layer GPT against an 8-loop Causal Looped CliffordNet with geometric algebra channel mixing and 16 memory tokens.">
+
+    <!-- Open Graph / Facebook / LinkedIn -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://glloydnat.github.io/blog/chessgpt-cliffordnet.html">
+    <meta property="og:title"
+        content="Iterative Latent Depth and Geometric Algebra in Chess Transformers: Fixed-Depth GPT vs. Causal Looped CliffordNet">
+    <meta property="og:description"
+        content="A distillation of the chessGPT_cliffordNet experiment: an unassisted, parameter-matched comparison of a fixed-depth 6-layer GPT against an 8-loop Causal Looped CliffordNet with geometric algebra channel mixing and 16 memory tokens.">
+    <meta property="og:image" content="https://glloydnat.github.io/blog/cliffordnet-dashboard.png">
+
+    <!-- X (Twitter) -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title"
+        content="Iterative Latent Depth and Geometric Algebra in Chess Transformers: Fixed-Depth GPT vs. Causal Looped CliffordNet">
+    <meta name="twitter:description"
+        content="A distillation of the chessGPT_cliffordNet experiment: an unassisted, parameter-matched comparison of a fixed-depth 6-layer GPT against an 8-loop Causal Looped CliffordNet with geometric algebra channel mixing and 16 memory tokens.">
+    <meta name="twitter:image" content="https://glloydnat.github.io/blog/cliffordnet-dashboard.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+
+    <link rel="stylesheet" href="../includes/scripts/bootstrap.min.css" />
+    <link rel="stylesheet" href="../includes/styles/style.css" />
+
+    <script src="../includes/scripts/bootstrap.bundle.min.js" defer></script>
+    <script src="../includes/scripts/main.js" defer></script>
+</head>
+
+<body>
+    <div class="sw-horizon-bar" aria-hidden="true"></div>
+
+    <nav class="navbar navbar-expand-lg sticky-top sw-navbar" id="navbar" aria-label="Primary navigation">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">Garrett <span>Lloyd</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#research">Research</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#repositories">Repositories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#skills">Skills</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#experience">Experience &amp; Publications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html#cv">CV</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">Blog</a>
+                    </li>
+                    <li class="d-none d-lg-block nav-divider" aria-hidden="true"></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../DigitalMera/index.html" target="_blank"
+                            rel="noopener noreferrer">DigitalMera</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://github.com/glloydNAT" target="_blank"
+                            rel="noopener noreferrer">GitHub</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://orcid.org/0009-0009-0937-300X" target="_blank"
+                            rel="noopener noreferrer">ORCID</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#top" data-email-trigger>Email</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="sw-article-header" id="top">
+        <div class="container">
+            <a class="sw-article-back" href="index.html">&larr; Back to Blog</a>
+            <div class="d-block">
+                <div class="sw-eyebrow">Mechanistic Interpretability &amp; ML Experiments</div>
+            </div>
+            <h1 class="sw-article-title">
+                Iterative Latent Depth and Geometric Algebra in Chess Transformers: Fixed-Depth GPT vs. Causal Looped CliffordNet
+            </h1>
+            <div class="sw-blog-meta mb-3">
+                <span>By <strong>Garrett Ross Lloyd</strong></span>
+                <span aria-hidden="true">&middot;</span>
+                <time datetime="2027-01-01">January 1, 2027</time>
+                <span aria-hidden="true">&middot;</span>
+                <span>9 min read</span>
+                <span aria-hidden="true">&middot;</span>
+                <a href="https://github.com/glloydNAT/chessGPT_cliffordNet" target="_blank"
+                    rel="noopener noreferrer">glloydNAT/chessGPT_cliffordNet &nearr;</a>
+                <span aria-hidden="true">&middot;</span>
+                <a href="../files/Lloyd_2027_iterative-latent-depth-clifford-chess.pdf" target="_blank"
+                    rel="noopener noreferrer">Full Paper (PDF) &nearr;</a>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="sw-pill sw-pill-sage">Python</span>
+                <span class="sw-pill">PyTorch</span>
+                <span class="sw-pill">CliffordNet</span>
+                <span class="sw-pill">Looped Transformers</span>
+                <span class="sw-pill">Interpretability</span>
+                <span class="sw-pill">SAE</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="sw-section">
+            <div class="container">
+                <div class="row g-5">
+                    <div class="col-lg-8 order-2 order-lg-1">
+                        <article class="sw-article-wrap sw-article-body">
+                            <p>
+                                In my previous <a href="chessgpt-scaffold-fading.html">scaffold-fading experiment</a>,
+                                giving a ~3.2M-parameter character-level chess transformer external training
+                                wheels&mdash;an 832-dimensional board-state tensor and a legal-move prefix trie&mdash;prevented
+                                early forfeits but triggered severe cognitive offloading. Removing the training wheels
+                                yielded far cleaner Sparse Autoencoder (SAE) geometry, yet the fixed-depth 6-layer,
+                                192-dimensional GPT still stalled at <strong>79.64%</strong> unassisted move legality
+                                and 800&nbsp;Elo.
+                            </p>
+                            <p>
+                                That result reframed the question: <em>without any external scaffolding at all</em>,
+                                can architectural inductive bias and iterative latent computation break the
+                                small-model ceiling? This post distills the full technical report,
+                                <a href="../files/Lloyd_2027_iterative-latent-depth-clifford-chess.pdf" target="_blank"
+                                    rel="noopener noreferrer"><em>Iterative Latent Depth and Geometric Algebra in Chess
+                                        Transformers: Fixed-Depth GPT versus Causal Looped CliffordNet</em> (PDF)</a>,
+                                from <a href="https://github.com/glloydNAT/chessGPT_cliffordNet" target="_blank"
+                                    rel="noopener noreferrer"><code>glloydNAT/chessGPT_cliffordNet</code></a>. To my
+                                knowledge, it is also the first adaptation of CliffordNet&rsquo;s FFN-free,
+                                sparse-rolling geometric product from non-causal 2D vision grids to 1D causal
+                                autoregressive sequence modeling.
+                            </p>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="cliffordnet-dashboard.png"
+                                    alt="Combined 2x2 dashboard comparing Fixed-Depth GPT (Arm A) and Causal Looped CliffordNet (Arm B) on Stockfish Elo progression, unassisted move legality, Layer/Loop 4 linear probe accuracy, and gauntlet score and static validation loss across Cycles 1 to 8"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    Combined 2&times;2 dashboard comparing Fixed-Depth GPT (Arm&nbsp;A) and Causal
+                                    Looped CliffordNet (Arm&nbsp;B) across eight 1,000-game unassisted curriculum
+                                    cycles against Stockfish <code>Skill0_d1</code> (~800&nbsp;Elo).
+                                </figcaption>
+                            </figure>
+
+                            <h2 id="tl-dr">1. Headline Findings</h2>
+                            <p>
+                                Evaluated on equal unassisted footing (<code>board_vec = None</code>, no legal-move
+                                prefix trie) across eight 1,000-game curriculum cycles against Stockfish
+                                (<code>Skill0_d1</code>, ~800&nbsp;Elo), the parameter-matched Causal Looped
+                                CliffordNet outperformed the fixed-depth GPT across legality, validation loss, and
+                                board-state probing, while revealing a sharp mechanistic split:
+                            </p>
+                            <ul>
+                                <li>
+                                    <strong>Consistent Legality Lead (+3.91&nbsp;pp):</strong> CliffordLoopedGPT
+                                    climbed monotonically from 85.17% to <strong>87.91%</strong> unassisted move
+                                    legality in Cycle&nbsp;8, compared to <strong>84.00%</strong> for GPT (peaking at
+                                    84.49% in Cycle&nbsp;7). Both beat the prior Arm&nbsp;A benchmark (79.64%), though
+                                    neither reached the 92% promotion gate.
+                                </li>
+                                <li>
+                                    <strong>Lower Static Validation Loss (&minus;0.0196 nats):</strong> On
+                                    <code>val_lichess.bin</code>, CliffordLoopedGPT reached <strong>0.4411</strong>
+                                    versus <strong>0.4607</strong> for GPT, maintaining a steady margin across all
+                                    eight cycles.
+                                </li>
+                                <li>
+                                    <strong>Monotonic Piece-Identity Refinement:</strong> Occupied-square linear probe
+                                    accuracy rose strictly monotonically across all eight CliffordNet loops, from
+                                    25.69% (Loop&nbsp;0) to <strong>34.86%</strong> (Loop&nbsp;7)&mdash;surpassing
+                                    GPT&rsquo;s 6-layer peak (<strong>28.91%</strong> at Layer&nbsp;5) by
+                                    +5.95&nbsp;pp, and already beating it by Loop&nbsp;3 (30.44%).
+                                </li>
+                                <li>
+                                    <strong>Concentrated vs. Distributed Feature Geometry:</strong> GPT showed
+                                    bidirectional causal sensitivity to Layer&nbsp;4 piece-deletion edits and
+                                    concentrated policy into sparse SAE features (<code>KL = 0.2108</code> at
+                                    <code>k = 64</code>). CliffordLoopedGPT resisted single-loop edits
+                                    (<code>63.69% &rarr; 63.85%</code>) and spread representations across 307.68 active
+                                    features and downstream loops (<code>KL = 1.8170</code> even at
+                                    <code>k = 256</code>).
+                                </li>
+                                <li>
+                                    <strong>Still 0.0% Score Under Forfeit Attrition:</strong> Without a prefix trie,
+                                    neither arm recorded a win or draw against <code>Skill0_d1</code>, confirming that
+                                    breaking past ~800&nbsp;Elo in searchless unassisted play still demands greater
+                                    scale.
+                                </li>
+                            </ul>
+
+                            <h2 id="architecture">2. Architecture: Fixed-Depth GPT vs. Causal Looped CliffordNet</h2>
+                            <p>
+                                Eliminating the parameter-heavy 4&times; Feed-Forward Network (FFN) and tying weights
+                                across eight loops allows Arm&nbsp;B to <em>double</em> its residual-stream width from
+                                192 to 384 (8 attention heads instead of 6) while using slightly fewer non-embedding
+                                parameters than Arm&nbsp;A:
+                            </p>
+
+                            <div class="sw-article-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table sw-article-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Property</th>
+                                                <th>Arm A: Fixed-Depth GPT<br><code>model.py</code></th>
+                                                <th>Arm B: Causal Looped CliffordNet<br><code>model_clifford.py</code></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Non-Embedding Parameters</td>
+                                                <td>2,822,784</td>
+                                                <td><strong>2,529,792</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Hidden Width / Heads</td>
+                                                <td><code>n_embd = 192</code>, <code>n_head = 6</code></td>
+                                                <td><code>n_embd = 384</code>, <code>n_head = 8</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Depth / Recurrence</td>
+                                                <td>6 untied layers (<code>n_layer = 6</code>)</td>
+                                                <td>1 weight-tied block &times; 8 loops (<code>n_loops = 8</code>)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Channel Mixing</td>
+                                                <td>Standard 4&times; MLP / FFN (GELU)</td>
+                                                <td>Dual-stream Clifford Geometric Block (No-FFN,
+                                                    <code>cli_mode = "full"</code>, <code>ctx_mode = "diff"</code>)
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Local Context</td>
+                                                <td>Attention only</td>
+                                                <td>Causal Self-Attention + <code>CausalDWConv1d</code>
+                                                    (<code>kernel_size = 3</code>)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Loop Stabilization</td>
+                                                <td>Standard pre-norm residual stream</td>
+                                                <td>External input recall (<code>x<sub>t</sub> + x<sub>0</sub></code>)
+                                                    + <code>outer_norm</code> (LayerNorm)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Latent Scratchpad</td>
+                                                <td>None (<code>n_mem_tokens = 0</code>)</td>
+                                                <td>16 learned prefix memory tokens with <code>type_emb</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td>External Scaffolding</td>
+                                                <td>None (<code>board_vec = None</code>, no trie)</td>
+                                                <td>None (<code>board_vec = None</code>, no trie)</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <h3 id="clifford-block">2.1 Adapting CliffordNet to 1D Causal Sequences</h3>
+                            <p>
+                                In each loop of <code>CausalCliffordBlock</code>, standard causal self-attention is
+                                followed directly by <code>CausalCliffordGeoBlock</code> instead of an MLP. From
+                                normalized activations <code>x<sub>ln</sub> = LayerNorm(x)</code>, the block forms a
+                                linear detail stream <code>z<sub>det</sub> = W<sub>det</sub> x<sub>ln</sub></code> and
+                                a strictly left-padded causal context stream
+                                <code>z<sub>ctx</sub> = SiLU(LayerNorm(CausalDWConv1d(x<sub>ln</sub>)))</code>
+                                (<code>pad = kernel_size &minus; 1 = 2</code>) to prevent future-token leakage. Under
+                                <code>ctx_mode = "diff"</code>, it subtracts the detail stream
+                                (<code>z<sub>ctx</sub> &larr; z<sub>ctx</sub> &minus; z<sub>det</sub></code>) so local
+                                context captures token-to-token variation.
+                            </p>
+                            <p>
+                                Across sparse cyclic channel shifts <code>s &isin; {1, 2, 4, 8, 16}</code>, the block
+                                computes both the anti-symmetric exterior wedge product and a SiLU-gated inner product:
+                            </p>
+                            <p class="ms-3">
+                                <code>W<sub>s</sub> = z<sub>det</sub> &odot; Roll(z<sub>ctx</sub>, s) &minus; z<sub>ctx</sub> &odot; Roll(z<sub>det</sub>, s), &nbsp; D<sub>s</sub> = SiLU(z<sub>det</sub> &odot; Roll(z<sub>ctx</sub>, s))</code>
+                            </p>
+                            <p>
+                                Concatenating both streams (<code>2 &times; 5 &times; 384 = 3840</code> channels)
+                                projects back to 384 via <code>c_proj</code> and blends with
+                                <code>x<sub>ln</sub></code> through a Gated Geometric Residual (GGR) with learnable
+                                per-channel scaling <code>&gamma;</code> initialized at <code>1e-2</code>.
+                            </p>
+
+                            <h3 id="recall-and-memory">2.2 External Recall, Outer Normalization, and Isolated Memory Tokens</h3>
+                            <p>
+                                Naive weight tying tends to drift or oscillate across iterations. Following
+                                Labovich (2026), <code>CliffordLoopedGPT</code> re-injects the initial input
+                                <code>x<sub>0</sub></code> and applies an outer LayerNorm at every loop boundary:
+                                <code>x<sub>1</sub> = LayerNorm<sub>outer</sub>(Block(x<sub>0</sub>))</code> and
+                                <code>x<sub>t+1</sub> = LayerNorm<sub>outer</sub>(Block(x<sub>t</sub>) + x<sub>0</sub>)</code>
+                                for <code>t &gt; 0</code>.
+                            </p>
+                            <p>
+                                Prepended to the PGN sequence (<code>type_emb = 1</code>) are <strong>16 learned
+                                memory register tokens</strong> (<code>type_emb = 0</code>). Crucially,
+                                <code>CausalDWConv1d</code> is applied <em>separately</em> to the 16 memory tokens
+                                (<code>x_ln[:, :16, :]</code>) and the PGN sequence (<code>x_ln[:, 16:, :]</code>), so
+                                local convolutions never bleed register states into early sequence tokens. The memory
+                                tokens interact with the game exclusively through causal self-attention across all
+                                eight loops, serving as a persistent latent scratchpad before being sliced off prior
+                                to the weight-tied <code>lm_head</code>.
+                            </p>
+
+                            <h2 id="protocol">3. Curriculum &amp; Interpretability Protocol</h2>
+                            <p>
+                                Both arms share the streaming Lichess pipeline (<code>prepare_lichess.py</code>):
+                                <code>min_elo = 2000</code>, <code>min_moves = 15</code>, 64-bit
+                                <code>blake2b</code> deduplication, and 103,000 <code>;</code>-prefixed games
+                                (<code>vocab_size = 33</code>) split into a 90/10 base corpus
+                                (<code>train.bin</code> / <code>val_lichess.bin</code>) plus 3,000 unseen probing games
+                                (<code>val_clean.txt</code>). Base pretraining runs for <code>max_iters = 2000</code>
+                                (<code>batch_size = 64</code>, <code>gradient_accumulation_steps = 2</code>,
+                                <code>block_size = 256</code>, <code>lr = 1e-3</code>) via <code>train.py</code>.
+                            </p>
+                            <p>
+                                In <code>run_experiment.py</code>, each arm executes 8 curriculum cycles of
+                                <strong>1,000 unassisted games</strong> (<code>GAUNTLET_BATCH = 32</code>,
+                                <code>MAX_FULL_MOVES = 80</code>) from a balanced 16-opening book with alternating
+                                colors against Stockfish <code>Skill0_d1</code> (~800&nbsp;Elo). Promotion requires
+                                both a 50% score rate (55% on calibrated <code>UCI_Elo</code>) and 92% unassisted
+                                legality. Every game undergoes depth-6 blunder masking (<code>BLUNDER_CP = 100</code>)
+                                and enters a 25% new / 75% Lichess replay buffer for 400-step fine-tuning
+                                (<code>lr = 3e-4</code>).
+                            </p>
+                            <p>
+                                After Cycle&nbsp;8, three standalone evaluations run on unseen middlegame positions
+                                (plies&nbsp;20&ndash;50) from <code>val_clean.txt</code>:
+                            </p>
+                            <ul>
+                                <li>
+                                    <strong>Layer/Loop-wise linear probes</strong> (<code>probe_board.py --all_layers</code>):
+                                    64 multinomial logistic classifiers (13 occupancy classes; 1,500 train / 500 test)
+                                    at every GPT layer (0&ndash;5) and CliffordNet loop (0&ndash;7).
+                                </li>
+                                <li>
+                                    <strong>Counterfactual piece deletion</strong> (<code>intervene_board.py</code>):
+                                    At Layer/Loop&nbsp;4 across 200 positions, subtracts the normalized probe direction
+                                    (<code>&alpha; = 2.0</code>) from the sequence stream and samples 5 moves at
+                                    <code>temperature = 1.0</code> on original vs. piece-deleted boards.
+                                </li>
+                                <li>
+                                    <strong>Dimension-matched tied-weight SAEs</strong> (<code>train_sae.py</code>):
+                                    Constant overcompleteness ratio <code>R = 4</code> (<code>d_hid = 768</code> for
+                                    Arm&nbsp;A, <code>d_hid = 1536</code> for Arm&nbsp;B) trained on 5,000 Layer/Loop&nbsp;4
+                                    activations across <code>&alpha; &isin; {3e-4, 8.6e-4, 2e-3}</code>, with top-<code>k</code>
+                                    causal steering (<code>k = 1..256</code>).
+                                </li>
+                            </ul>
+
+                            <h2 id="curriculum-results">4. Curriculum Results (Cycles 1&ndash;8)</h2>
+                            <p>
+                                Across all eight cycles on Colab L4 GPU, CliffordLoopedGPT led GPT on move legality,
+                                static validation loss, and occupied-square probing in every single cycle:
+                            </p>
+
+                            <div class="sw-article-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table sw-article-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Cycle</th>
+                                                <th>Arm A (GPT)<br>Legality / Val Loss</th>
+                                                <th>Arm A<br>Probe Ovr / Occ</th>
+                                                <th>Arm B (CliffordNet)<br>Legality / Val Loss</th>
+                                                <th>Arm B<br>Probe Ovr / Occ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>1</td>
+                                                <td>80.59% / 0.4955</td>
+                                                <td>69.16% / 25.57%</td>
+                                                <td>85.17% / 0.4668</td>
+                                                <td>67.07% / 30.64%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>2</td>
+                                                <td>82.05% / 0.4904</td>
+                                                <td>69.17% / 25.56%</td>
+                                                <td>85.63% / 0.4646</td>
+                                                <td>66.66% / 30.27%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>3</td>
+                                                <td>82.85% / 0.4828</td>
+                                                <td>69.12% / 25.76%</td>
+                                                <td>86.35% / 0.4552</td>
+                                                <td>66.73% / 30.84%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>4</td>
+                                                <td>83.19% / 0.4772</td>
+                                                <td>69.15% / 25.62%</td>
+                                                <td>86.76% / 0.4515</td>
+                                                <td>66.59% / 30.93%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>5</td>
+                                                <td>83.29% / 0.4717</td>
+                                                <td>69.23% / 26.02%</td>
+                                                <td>87.24% / 0.4519</td>
+                                                <td>66.69% / 31.38%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>6</td>
+                                                <td>83.64% / 0.4713</td>
+                                                <td>69.19% / 25.92%</td>
+                                                <td>87.56% / 0.4476</td>
+                                                <td>66.46% / 31.11%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>7</td>
+                                                <td>84.49% / 0.4668</td>
+                                                <td>69.28% / 26.13%</td>
+                                                <td>87.66% / 0.4464</td>
+                                                <td>66.47% / 31.64%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>8</td>
+                                                <td>84.00% / 0.4607</td>
+                                                <td>69.12% / 25.91%</td>
+                                                <td><strong>87.91% / 0.4411</strong></td>
+                                                <td>66.17% / <strong>31.22%</strong></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <p>
+                                Both arms finished with a <strong>0.0% score rate</strong> (White and Black) across
+                                all eight cycles. Even at 87.91% per-move legality, compounding forfeit risk in an
+                                unassisted game terminates play before either model can convert a winning position
+                                against Stockfish&rsquo;s <code>Skill0_d1</code> tier.
+                            </p>
+
+                            <h2 id="interpretability">5. Mechanistic Interpretability: Depth, Interventions &amp; SAEs</h2>
+
+                            <h3 id="probe-curves">5.1 Iterative Loops Refine Piece Tracking Monotonically</h3>
+                            <p>
+                                Probing every layer and loop of the Cycle&nbsp;8 checkpoints shows how differently the
+                                two architectures use depth. CliffordLoopedGPT refined occupied-square accuracy
+                                strictly monotonically from <strong>25.69%</strong> (Loop&nbsp;0) to
+                                <strong>34.86%</strong> (Loop&nbsp;7)&mdash;a <strong>+9.17&nbsp;pp</strong> gain
+                                with zero sign of fixed-point collapse. By Loop&nbsp;3 (<strong>30.44%</strong>), it
+                                had already passed GPT&rsquo;s full 6-layer ceiling (<strong>28.91%</strong> at
+                                Layer&nbsp;5).
+                            </p>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="cliffordnet-layer-probe-curves.png"
+                                    alt="Line charts of occupied-square and overall 64-square linear probe accuracy across GPT layers 0 to 5 versus CliffordLoopedGPT loops 0 to 7"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    64-square linear probe accuracy across untied GPT Layers&nbsp;0&ndash;5 versus
+                                    weight-tied CliffordLoopedGPT Loops&nbsp;0&ndash;7. Arm&nbsp;B climbs
+                                    monotonically in occupied-square accuracy while dipping slightly in
+                                    empty-square-heavy overall accuracy, suggesting capacity reallocation toward piece
+                                    identities.
+                                </figcaption>
+                            </figure>
+
+                            <div class="sw-article-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table sw-article-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Depth</th>
+                                                <th>Arm A (GPT)<br>Overall / Occupied</th>
+                                                <th>Arm B (CliffordNet)<br>Overall / Occupied</th>
+                                                <th>Occupied Delta<br>(B &minus; A)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>0</td>
+                                                <td>67.75% / 21.65%</td>
+                                                <td>68.21% / 25.69%</td>
+                                                <td>+4.04 pp</td>
+                                            </tr>
+                                            <tr>
+                                                <td>1</td>
+                                                <td>69.22% / 24.58%</td>
+                                                <td>67.63% / 27.03%</td>
+                                                <td>+2.45 pp</td>
+                                            </tr>
+                                            <tr>
+                                                <td>2</td>
+                                                <td>69.05% / 24.74%</td>
+                                                <td>66.99% / 28.59%</td>
+                                                <td>+3.85 pp</td>
+                                            </tr>
+                                            <tr>
+                                                <td>3</td>
+                                                <td>69.11% / 25.11%</td>
+                                                <td>66.86% / 30.44%</td>
+                                                <td>+5.33 pp</td>
+                                            </tr>
+                                            <tr>
+                                                <td>4</td>
+                                                <td>69.17% / 26.01%</td>
+                                                <td>66.54% / 31.78%</td>
+                                                <td>+5.77 pp</td>
+                                            </tr>
+                                            <tr>
+                                                <td>5</td>
+                                                <td><strong>70.26%</strong> / 28.91%</td>
+                                                <td>66.67% / 33.27%</td>
+                                                <td>+4.36 pp</td>
+                                            </tr>
+                                            <tr>
+                                                <td>6</td>
+                                                <td>&mdash;</td>
+                                                <td>66.50% / 34.02%</td>
+                                                <td>&mdash;</td>
+                                            </tr>
+                                            <tr>
+                                                <td>7</td>
+                                                <td>&mdash;</td>
+                                                <td>66.71% / <strong>34.86%</strong></td>
+                                                <td>&mdash;</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <h3 id="interventions">5.2 Counterfactual Piece Deletion: Sensitive vs. Resilient</h3>
+                            <p>
+                                On Layer/Loop&nbsp;4 counterfactual piece-deletion testing (<code>&alpha; = 2.0</code>),
+                                GPT displayed a clean bidirectional causal signature: subtracting the probe direction
+                                dropped legality on the true original board by <strong>&minus;6.55&nbsp;pp</strong>
+                                (<code>54.91% &rarr; 48.36%</code>) and raised legality on the piece-deleted board by
+                                <strong>+3.46&nbsp;pp</strong> (<code>29.45% &rarr; 32.91%</code>).
+                            </p>
+                            <p>
+                                CliffordLoopedGPT started +8.78&nbsp;pp higher at baseline (<strong>63.69%</strong> vs.
+                                54.91%) yet barely budged after the Loop&nbsp;4 edit (<code>+0.16&nbsp;pp</code>
+                                original, <code>+0.62&nbsp;pp</code> modified). Three architectural factors explain
+                                this resilience: external recall (<code>x<sub>t</sub> + x<sub>0</sub></code>) and
+                                <code>outer_norm</code> pull Loops&nbsp;5&ndash;7 back onto the unperturbed trajectory,
+                                the 16 memory tokens remain untouched by the sequence-stream edit, and a unit-norm
+                                <code>&alpha; = 2.0</code> shift is smaller relative to a 384-dimensional stream.
+                            </p>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="cliffordnet-counterfactual-interventions.png"
+                                    alt="Bar chart comparing move legality before and after counterfactual piece-deletion intervention at Layer/Loop 4 (alpha=2.0) on original and modified boards"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    Counterfactual piece-deletion move legality before and after subtracting the
+                                    normalized Layer/Loop&nbsp;4 probe direction (<code>&alpha; = 2.0</code>).
+                                    Arm&nbsp;A: <code>n = 550</code>; Arm&nbsp;B: <code>n = 650</code>.
+                                </figcaption>
+                            </figure>
+
+                            <h3 id="sae">5.3 Sparse Autoencoders &amp; Causal Steering</h3>
+                            <p>
+                                Dimension-matched tied-weight SAEs (<code>R = 4</code>; <code>d_hid = 768</code> vs.
+                                <code>1536</code>) confirm the same mechanistic split between concentrated and
+                                distributed computation:
+                            </p>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="cliffordnet-sae-sparsity-tradeoff.png"
+                                    alt="Layer/Loop 4 SAE L0 sparsity versus unexplained variance across alpha values for Arm A (GPT) and Arm B (CliffordLoopedGPT)"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    Layer/Loop&nbsp;4 SAE L<sub>0</sub> sparsity versus unexplained variance
+                                    (<code>1 &minus; R<sup>2</sup></code>) across
+                                    <code>&alpha; &isin; {3e-4, 8.6e-4, 2e-3}</code>.
+                                </figcaption>
+                            </figure>
+
+                            <figure class="figure d-block text-center my-4">
+                                <img src="cliffordnet-sae-steering.png"
+                                    alt="Two-panel plot of Layer/Loop 4 SAE surgical causal steering showing KL divergence versus number of patched features k (log scale) and versus mean L2 edit magnitude"
+                                    class="figure-img img-fluid rounded border shadow-sm">
+                                <figcaption class="figure-caption mt-2">
+                                    Layer/Loop&nbsp;4 SAE surgical causal steering (<code>&alpha; = 8.6e-4</code>,
+                                    <code>k = 1..256</code>). In GPT, patching <code>k = 64</code> features collapses
+                                    KL divergence to <strong>0.2108</strong> (and <strong>0.0009</strong> at
+                                    <code>k = 256</code>). In CliffordLoopedGPT, even <code>k = 256</code> leaves
+                                    <strong>1.8170</strong> KL divergence (2,019&times; higher).
+                                </figcaption>
+                            </figure>
+
+                            <div class="sw-article-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table sw-article-table">
+                                        <thead>
+                                            <tr>
+                                                <th>SAE Metric (Layer / Loop 4)</th>
+                                                <th>Arm A: GPT (<code>d_hid = 768</code>)</th>
+                                                <th>Arm B: CliffordLoopedGPT (<code>d_hid = 1536</code>)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>L<sub>0</sub> Sparsity (<code>3e-4 / 8.6e-4 / 2e-3</code>)</td>
+                                                <td>177.32 / 182.15 / 166.80</td>
+                                                <td>313.08 / 307.68 / 309.36</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Unexplained Variance (<code>1 &minus; R<sup>2</sup></code>)</td>
+                                                <td><strong>7.54% / 7.59% / 8.45%</strong></td>
+                                                <td>8.63% / 8.66% / 8.88%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Dead Features (%)</td>
+                                                <td><strong>56.38% / 52.99% / 52.99%</strong></td>
+                                                <td>62.50% / 62.96% / 62.76%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Steering KL (<code>k = 1 / 16 / 32</code>)</td>
+                                                <td>5.5955 / 3.4210 / 1.5358</td>
+                                                <td>6.2954 / 5.8640 / 5.4831</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Steering KL (<code>k = 64 / 128 / 256</code>)</td>
+                                                <td><strong>0.2108 / 0.0048 / 0.0009</strong></td>
+                                                <td>4.7410 / 3.2394 / 1.8170</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <h2 id="caveats">6. Compute Asymmetry &amp; Methodological Controls</h2>
+                            <ol>
+                                <li>
+                                    <strong>Parameter Matching &ne; Equal FLOPs:</strong> Although CliffordLoopedGPT
+                                    uses fewer non-embedding parameters (2.53M vs. 2.82M), running 8 sequential loops
+                                    at <code>n_embd = 384</code> consumes substantially more FLOPs per forward pass
+                                    than 6 layers at <code>n_embd = 192</code>. Its gains reflect parameter-efficiency
+                                    bought with test-time latent compute (~31.5&ndash;38&nbsp;minutes per cycle on
+                                    Colab L4, plus ~45&nbsp;minutes for post-Cycle-8 evaluations).
+                                </li>
+                                <li>
+                                    <strong>Strict Causality &amp; Stream Isolation:</strong> Running
+                                    <code>CausalDWConv1d</code> separately on memory tokens and PGN tokens guarantees
+                                    no convolutional leakage into early sequence positions, while
+                                    <code>bfloat16</code>/<code>float16</code> autocast paired with
+                                    <code>outer_norm</code> keeps 8-loop geometric products numerically stable.
+                                </li>
+                                <li>
+                                    <strong>SAE Dictionary Capacity:</strong> Keeping <code>R = 4</code> matches the
+                                    overcompleteness ratio, but Arm&nbsp;B&rsquo;s doubled hidden width yields a larger
+                                    absolute dictionary (<code>1536</code> vs. <code>768</code>), which contributes to
+                                    its higher active feature count (307.68 vs. 182.15) and dead-feature rate (62.96%
+                                    vs. 52.99%).
+                                </li>
+                            </ol>
+
+                            <h2 id="conclusion">7. Conclusion</h2>
+                            <p>
+                                Replacing dense FFNs with a causal Clifford geometric product, tying weights across
+                                eight loops with external recall and outer normalization, and adding 16 isolated memory
+                                registers delivers clear, parameter-efficient gains over a fixed-depth GPT under
+                                strictly unassisted chess play: <strong>+3.91&nbsp;pp</strong> move legality (87.91%
+                                vs. 84.00%), <strong>&minus;0.0196&nbsp;nats</strong> validation loss (0.4411 vs.
+                                0.4607), and <strong>+5.95&nbsp;pp</strong> peak piece-identity probing (34.86% at
+                                Loop&nbsp;7 vs. 28.91% at Layer&nbsp;5).
+                            </p>
+                            <p>
+                                Yet neither model cleared the 92% legality gate or scored against Stockfish
+                                <code>Skill0_d1</code> (~800&nbsp;Elo), underscoring that breaking past ~800&nbsp;Elo
+                                without search requires substantially more parameter and data scale. Mechanistically,
+                                the two architectures take strikingly different routes: fixed-depth GPT packs policy
+                                into sparse, causally sensitive Layer&nbsp;4 features, whereas CliffordLoopedGPT
+                                distributes board computation across a wider 384-dimensional basis and downstream
+                                recurrent loops.
+                            </p>
+
+                            <hr class="my-5" style="border-color: var(--sw-border-strong);" />
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <a class="btn-sw-outline" href="index.html">&larr; All Blog Posts</a>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn-sw-outline"
+                                        href="../files/Lloyd_2027_iterative-latent-depth-clifford-chess.pdf"
+                                        target="_blank" rel="noopener noreferrer">
+                                        Read Full Paper (PDF) &rarr;
+                                    </a>
+                                    <a class="btn-sw-primary"
+                                        href="https://github.com/glloydNAT/chessGPT_cliffordNet" target="_blank"
+                                        rel="noopener noreferrer">
+                                        View Repository on GitHub &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <aside class="col-lg-4 order-1 order-lg-2">
+                        <div class="sticky-lg-top" style="top: 5.5rem;">
+                            <nav class="sw-article-toc" aria-label="Table of contents">
+                                <div class="sw-article-toc-title">On This Page</div>
+                                <ol>
+                                    <li><a href="#tl-dr">Headline Findings</a></li>
+                                    <li><a href="#architecture">GPT vs. Looped CliffordNet</a></li>
+                                    <li><a href="#protocol">Curriculum &amp; Protocol</a></li>
+                                    <li><a href="#curriculum-results">Results (Cycles 1&ndash;8)</a></li>
+                                    <li><a href="#interpretability">Probes, Interventions &amp; SAEs</a></li>
+                                    <li><a href="#caveats">Compute &amp; Controls</a></li>
+                                    <li><a href="#conclusion">Conclusion</a></li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="sw-footer">
+        <div class="container">
+            <div class="row gy-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="fw-semibold font-serif fs-5">Garrett Ross Lloyd</div>
+                    <div class="sw-footer-muted">
+                        &copy; 2026 Garrett Ross Lloyd, rights retained where applicable.
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="d-flex flex-wrap justify-content-md-end gap-3">
+                        <a href="../index.html">Home</a>
+                        <a href="index.html">Blog</a>
+                        <a href="#top" data-email-trigger>Email</a>
+                        <a href="https://github.com/glloydNAT" target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <a href="https://orcid.org/0009-0009-0937-300X" target="_blank"
+                            rel="noopener noreferrer">ORCID</a>
+                        <a href="../DigitalMera/index.html" target="_blank" rel="noopener noreferrer">DigitalMera</a>
+                        <a href="../files/GarrettLloyd_CV_12.14.26.pdf" target="_blank"
+                            rel="noopener noreferrer">CV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>
