@@ -2,12 +2,19 @@
     "use strict";
 
     /**
-     * Pinned GitHub repositories displayed on the main page (up to 4).
+     * Pinned GitHub repositories displayed on the main page (up to 5).
      * Add additional entries here to feature more pinned repositories.
      */
-    const MAX_PINNED_REPOS = 4;
+    const MAX_PINNED_REPOS = 5;
 
     const PINNED_REPOS = [
+        {
+            owner: "glloydNAT",
+            name: "chessGPT_cliffordNet",
+            url: "https://github.com/glloydNAT/chessGPT_cliffordNet",
+            fallbackDescription: "Parameter-matched, unassisted two-arm experiment comparing a fixed-depth 6-layer GPT against an 8-loop Causal Looped CliffordNet with geometric algebra channel mixing, external recall, and 16 memory tokens.",
+            tags: ["GitHub", "Pinned"]
+        },
         {
             owner: "glloydNAT",
             name: "chessGPT_scaffoldFading",
